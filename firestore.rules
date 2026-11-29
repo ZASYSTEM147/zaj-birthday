@@ -3,7 +3,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // CHANGE THIS to your own Google email (lowercase). It must match OWNER_EMAIL in index.html.
+    // Must match OWNER_EMAIL in index.html (lowercase).
     function ownerEmail() { return 'zulfa37z@gmail.com'; }
 
     function signedIn() {
@@ -29,14 +29,20 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if isAdmin() || (signedIn() && uid == myEmail());
 
-      // First sign-in: a person may only create their OWN doc, as pending viewer
+      // First sign-in: a person may only create their OWN doc, as a pending viewer
       allow create: if signedIn()
                     && uid == myEmail()
-                    && request.resource.data.keys().hasOnly(['name', 'status', 'role', 'requested'])
+                    && request.resource.data.keys().hasOnly(['name', 'note', 'status', 'role', 'requested'])
                     && request.resource.data.status == 'pending'
                     && request.resource.data.role == 'viewer';
 
-      // Admins can add, approve, block, change role and delete anyone
+      // While still pending, they may fix their own name / note only
+      allow update: if signedIn()
+                    && uid == myEmail()
+                    && resource.data.status == 'pending'
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'note']);
+
+      // Admins can add, edit, approve, block, change role and delete anyone
       allow create, update, delete: if isAdmin();
     }
   }

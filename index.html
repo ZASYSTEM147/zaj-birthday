@@ -1,207 +1,342 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ZAJ's Family Birthdays</title>
+<meta name="theme-color" content="#1d5fe0" id="themeColor">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZAJ Birthdays">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+  // Apply saved theme before first paint (no flash)
+  (function () {
+    var th = null; try { th = localStorage.getItem('zaj_theme'); } catch (e) {}
+    if (!th) th = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', th);
+  })();
+</script>
 <style>
   :root {
-    --navy: #0a2a66; --blue: #1d5fe0; --blue-d: #1647b0; --sky: #e6efff; --sky2: #cfe0ff;
-    --ink: #0f2142; --muted: #5d6f93; --paper: #f1f6ff; --line: #d9e4fa; --danger: #d23a3a;
+    --bg: #f1f6ff; --surface: #ffffff; --sky: #e6efff; --sky2: #cfe0ff;
+    --ink: #0f2142; --muted: #5d6f93; --line: #d9e4fa;
+    --title: #0a2a66; --blue: #1d5fe0; --blue-d: #1647b0; --link: #1647b0;
+    --hero: #1d5fe0; --gate: #0a2a66; --sel-bg: #0a2a66; --sel-fg: #ffffff; --th: #0a2a66;
+    --danger: #d23a3a; --shadow: rgba(29,95,224,.16);
     --display: 'Bricolage Grotesque', 'Segoe UI', sans-serif;
     --body: 'Source Sans 3', 'Segoe UI', sans-serif;
+    color-scheme: light;
   }
-  * { box-sizing: border-box; }
+  [data-theme="dark"] {
+    --bg: #0a1224; --surface: #111c36; --sky: #172647; --sky2: #20356a;
+    --ink: #e8eefc; --muted: #93a4c9; --line: #243558;
+    --title: #e8eefc; --blue: #3b7bff; --blue-d: #6a9bff; --link: #8db3ff;
+    --hero: #1c3fa0; --gate: #060d1d; --sel-bg: #3b7bff; --sel-fg: #ffffff; --th: #1b2e5a;
+    --danger: #ef6464; --shadow: rgba(0,0,0,.45);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; }
-  body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45; transition: background .25s, color .25s; }
   h1, h2, h3 { font-family: var(--display); margin: 0; }
-  button { font: inherit; cursor: pointer; }
+  button { font: inherit; cursor: pointer; color: inherit; }
   :focus-visible { outline: 3px solid #7aa7ff; outline-offset: 2px; }
   [hidden] { display: none !important; }
-  .wrap { max-width: 900px; margin: 0 auto; padding: 16px 16px 90px; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 16px 110px; }
 
-  .btn { border: 0; background: var(--blue); color: #fff; padding: 10px 16px; border-radius: 12px; font-weight: 700; transition: background .15s, transform .1s; }
+  /* ---- Buttons / inputs ---- */
+  .btn { border: 0; background: var(--blue); color: #fff; padding: 11px 16px; border-radius: 12px; font-weight: 700; transition: background .15s, transform .1s; }
   .btn:hover { background: var(--blue-d); }
-  .btn:active { transform: scale(.97); }
+  .btn:active { transform: scale(.96); }
   .btn:disabled { opacity: .55; cursor: default; }
-  .btn.ghost { background: #fff; color: var(--blue-d); border: 1px solid var(--line); }
+  .btn.ghost { background: var(--surface); color: var(--link); border: 1px solid var(--line); }
   .btn.ghost:hover { background: var(--sky); }
-  .btn.danger { background: var(--danger); }
+  .btn.danger { background: var(--danger); color: #fff; }
   .btn.sm { padding: 6px 12px; font-size: 14px; border-radius: 10px; }
+  .btn.block { width: 100%; }
   input[type=text], input[type=email], input[type=date], input[type=number], input[type=search], select {
-    font: inherit; color: var(--ink); width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff;
+    font: inherit; font-size: 16px; color: var(--ink); width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
   }
+  input[readonly] { opacity: .7; }
   label { display: block; font-weight: 700; font-size: 14px; margin: 12px 0 4px; }
   .err { color: var(--danger); font-size: 14px; min-height: 1.3em; margin-top: 8px; }
   .msg { background: var(--sky); border-radius: 12px; padding: 12px 14px; margin-top: 12px; font-size: 15px; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; font-size: 14px; display: grid; place-items: center; position: relative; transition: transform .1s; }
+  .icon-btn:active { transform: scale(.92); }
 
-  /* Gate screens */
-  .gate { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: var(--navy); }
-  .gcard { background: #fff; border-radius: 22px; padding: 28px 26px; width: min(430px, 100%); }
-  .gcard h1 { font-size: 28px; color: var(--navy); }
+  /* ---- Gate screens ---- */
+  .gate { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: var(--gate); position: relative; overflow: hidden; }
+  .gcard { background: var(--surface); border-radius: 24px; padding: 26px 24px; width: min(440px, 100%); position: relative; z-index: 1; }
+  .gcard h1 { font-size: 27px; color: var(--title); }
   .gcard p { color: var(--muted); margin: 6px 0 0; }
-  .gcard .btn { width: 100%; margin-top: 18px; padding: 12px; }
+  .gcard .btn.block { margin-top: 16px; padding: 13px; }
+  .gpanda { width: 120px; display: block; margin: -70px auto 6px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); animation: bob 3s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-6px) rotate(-2deg); } }
   .gbtn { display: flex; align-items: center; justify-content: center; gap: 10px; }
   .gbtn svg { width: 20px; height: 20px; }
+  .gtools { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; display: flex; gap: 8px; z-index: 2; }
+  .gate .bl { position: absolute; bottom: -60px; font-size: 34px; opacity: .5; animation: rise linear infinite; pointer-events: none; }
+  @keyframes rise { to { transform: translateY(-115vh) rotate(12deg); } }
 
-  .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-  .top h1 { font-size: 22px; color: var(--navy); margin-right: auto; }
-  .chip { background: var(--sky); color: var(--navy); border-radius: 99px; padding: 5px 12px; font-size: 14px; font-weight: 600; }
-  .dot { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 99px; background: var(--danger); color: #fff; font-size: 12px; text-align: center; margin-left: 4px; }
+  /* ---- Top bar ---- */
+  .top { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .top .logo { width: 42px; height: 42px; border-radius: 12px; flex: none; background: #fdfdf5; padding: 2px; transition: transform .2s; }
+  .top .logo:active { transform: scale(.88) rotate(-8deg); }
+  .top h1 { font-size: 20px; color: var(--title); margin-right: auto; line-height: 1.1; }
+  .top h1 small { display: block; font-family: var(--body); font-size: 12px; font-weight: 600; color: var(--muted); }
+  .dot { position: absolute; top: -5px; right: -5px; min-width: 18px; padding: 0 5px; border-radius: 99px; background: var(--danger); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+  .avatar { width: 40px; height: 40px; border-radius: 12px; background: var(--blue); color: #fff; border: 0; font-family: var(--display); font-weight: 800; font-size: 18px; position: relative; display: grid; place-items: center; }
 
-  .hero { background: var(--blue); color: #fff; border-radius: 22px; padding: 26px 24px 22px; position: relative; overflow: hidden; }
-  .hero .t { font-weight: 600; opacity: .85; }
-  .hero .who { font-family: var(--display); font-weight: 800; font-size: clamp(26px, 6vw, 40px); line-height: 1.1; margin: 8px 0 6px; max-width: 16em; }
-  .hero .w { font-size: 18px; font-weight: 600; }
-  .hero .big { position: absolute; right: 16px; top: 6px; font-family: var(--display); font-weight: 800; font-size: clamp(90px, 24vw, 170px); line-height: 1; opacity: .18; pointer-events: none; }
-  .hero .oth { margin-top: 12px; font-size: 14px; background: rgba(255,255,255,.16); display: inline-block; padding: 6px 12px; border-radius: 10px; }
+  /* ---- Hero ---- */
+  .hero { background: var(--hero); color: #fff; border-radius: 24px; padding: 22px 20px 20px; position: relative; overflow: hidden; min-height: 210px; cursor: pointer; user-select: none; }
+  .hero-in { position: relative; z-index: 2; max-width: 68%; }
+  .hero .t { font-weight: 600; opacity: .88; }
+  .hero .who { font-family: var(--display); font-weight: 800; font-size: clamp(23px, 6vw, 36px); line-height: 1.1; margin: 6px 0 6px; }
+  .hero .w { font-size: 16px; font-weight: 600; opacity: .95; }
+  .count { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; }
+  .count b { font-family: var(--display); font-weight: 800; font-size: 56px; line-height: 1; }
+  .count span { font-weight: 600; opacity: .9; }
+  .hero .oth { margin-top: 10px; font-size: 13.5px; background: rgba(255,255,255,.16); display: inline-block; padding: 6px 12px; border-radius: 10px; }
+  .hero .wish { margin-top: 12px; background: #fff; color: #1647b0; }
+  .hero .wish:hover { background: #e6efff; }
+  .mascot { position: absolute; right: -6px; bottom: -10px; width: clamp(120px, 36vw, 210px); z-index: 1; filter: drop-shadow(0 8px 12px rgba(0,0,0,.25)); animation: bob 3.2s ease-in-out infinite; pointer-events: none; }
+  .balloons { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .balloons span { position: absolute; bottom: -40px; font-size: 26px; opacity: .35; animation: rise linear infinite; }
 
-  .yearbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-top: 14px; }
+  /* ---- Next-up strip ---- */
+  .strip-h { font-weight: 800; font-family: var(--display); color: var(--title); margin: 16px 2px 6px; font-size: 16px; }
+  .strip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 2px 8px; margin: 0 -4px; scrollbar-width: none; }
+  .strip::-webkit-scrollbar { display: none; }
+  .scard { flex: none; scroll-snap-align: start; width: 132px; background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--c); border-radius: 16px; padding: 10px 12px; text-align: left; transition: transform .12s, box-shadow .12s; }
+  .scard:active { transform: scale(.95); }
+  .scard b { display: block; font-family: var(--display); font-size: 22px; color: var(--title); line-height: 1.1; }
+  .scard .n { font-weight: 600; font-size: 14px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .scard .d { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+  /* ---- Year bar ---- */
+  .yearbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; margin-top: 8px; }
   .yearbar .lbl { font-weight: 700; margin-right: auto; }
   .yearbar .lbl small { display: block; color: var(--muted); font-weight: 400; }
   .stepper { display: flex; align-items: center; gap: 6px; }
-  .stepper button { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--sky); color: var(--navy); font-size: 20px; font-weight: 700; }
-  .stepper button:hover { background: var(--sky2); }
-  .stepper input { width: 96px; text-align: center; font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--blue-d); padding: 6px; }
+  .stepper button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--sky); color: var(--title); font-size: 22px; font-weight: 700; transition: transform .1s; }
+  .stepper button:active { transform: scale(.9); background: var(--sky2); }
+  .stepper input { width: 100px; text-align: center; font-family: var(--display); font-weight: 800; font-size: 24px; color: var(--link); padding: 6px; }
   .quick { display: flex; gap: 6px; flex-wrap: wrap; }
-  .quick button { border: 1px solid var(--line); background: #fff; color: var(--blue-d); border-radius: 99px; padding: 4px 11px; font-size: 14px; font-weight: 600; }
-  .quick button:hover { background: var(--sky); }
+  .quick button { border: 1px solid var(--line); background: var(--surface); color: var(--link); border-radius: 99px; padding: 6px 12px; font-size: 14px; font-weight: 600; }
+  .quick button:active { background: var(--sky); }
 
-  .bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 8px; align-items: center; }
+  /* ---- Controls ---- */
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 6px; align-items: center; }
   .tabs { display: flex; background: var(--sky2); border-radius: 12px; padding: 4px; gap: 2px; }
-  .tab { border: 0; background: transparent; padding: 8px 14px; border-radius: 9px; font-weight: 700; color: var(--blue-d); }
+  .tab { border: 0; background: transparent; padding: 8px 14px; border-radius: 9px; font-weight: 700; color: var(--link); }
   .tab[aria-selected="true"] { background: var(--blue); color: #fff; }
   .search { flex: 1 1 170px; min-width: 150px; }
-  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 8px; }
-  .mchip { flex: none; border: 1px solid var(--line); background: #fff; color: var(--navy); border-radius: 99px; padding: 5px 12px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .mchip { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 6px 12px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
   .mchip i { width: 10px; height: 10px; border-radius: 3px; background: var(--c, #9bb7ee); }
-  .mchip[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .mchip[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-fg); border-color: var(--sel-bg); }
   .stats { color: var(--muted); font-size: 14px; margin: 2px 2px 8px; }
   .stats b { color: var(--ink); }
 
-  .month { margin-top: 18px; }
-  .month h2 { font-size: 19px; color: var(--navy); display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  /* ---- Rows ---- */
+  .month { margin-top: 16px; }
+  .month h2 { font-size: 19px; color: var(--title); display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
   .sw { width: 14px; height: 14px; border-radius: 4px; background: var(--c); }
-  .row { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; background: #fff; border: 1px solid var(--line); border-left: 6px solid var(--c); border-radius: 14px; padding: 10px 14px; margin-bottom: 8px; cursor: pointer; transition: transform .12s, box-shadow .12s; }
-  .row:hover { transform: translateX(3px); box-shadow: 0 4px 14px rgba(29,95,224,.14); }
-  .row.today { background: var(--sky); }
-  .dy { font-family: var(--display); font-weight: 800; font-size: 25px; text-align: center; line-height: 1; color: var(--navy); }
+  .row { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--c); border-radius: 16px; padding: 10px 14px; margin-bottom: 8px; cursor: pointer; transition: transform .12s, box-shadow .12s; }
+  .row:hover { transform: translateX(3px); box-shadow: 0 4px 14px var(--shadow); }
+  .row:active { transform: scale(.98); }
+  .row.today { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 35%, var(--surface)), var(--surface)); border-color: var(--c); }
+  .dy { font-family: var(--display); font-weight: 800; font-size: 25px; text-align: center; line-height: 1; color: var(--title); }
   .dy small { display: block; font-family: var(--body); font-weight: 600; font-size: 12px; color: var(--muted); margin-top: 2px; }
   .nm { font-weight: 700; }
-  .sb { color: var(--muted); font-size: 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
-  .tg { background: var(--sky2); color: var(--navy); font-weight: 700; font-size: 12.5px; padding: 2px 9px; border-radius: 99px; }
+  .sb { color: var(--muted); font-size: 14px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
+  .tg { background: var(--sky2); color: var(--title); font-weight: 700; font-size: 12.5px; padding: 2px 9px; border-radius: 99px; }
   .tg.hot { background: var(--blue); color: #fff; }
+  .tg.ms { background: #ffd166; color: #4a3500; }
   .age { text-align: center; min-width: 62px; }
-  .age b { display: block; font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; color: var(--blue-d); }
+  .age b { display: block; font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; color: var(--link); }
   .age span { font-size: 12px; color: var(--muted); }
-  .pen { border: 0; background: var(--sky); color: var(--blue-d); border-radius: 8px; padding: 2px 8px; font-size: 13px; font-weight: 700; }
+  .pen { border: 0; background: var(--sky); color: var(--link); border-radius: 8px; padding: 2px 8px; font-size: 13px; font-weight: 700; }
   .empty { padding: 30px; text-align: center; color: var(--muted); }
 
-  .tw { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+  .tw { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
   table { border-collapse: collapse; width: 100%; min-width: 640px; }
-  th { background: var(--navy); color: #fff; text-align: left; padding: 10px 12px; font-size: 14px; cursor: pointer; user-select: none; white-space: nowrap; }
-  th:hover { background: var(--blue-d); }
-  td { padding: 9px 12px; border-top: 1px solid var(--line); font-size: 15px; background: color-mix(in srgb, var(--c) 30%, #fff); }
+  th { background: var(--th); color: #fff; text-align: left; padding: 10px 12px; font-size: 14px; cursor: pointer; user-select: none; white-space: nowrap; }
+  td { padding: 10px 12px; border-top: 1px solid var(--line); font-size: 15px; background: color-mix(in srgb, var(--c) 28%, var(--surface)); }
   tr.clk { cursor: pointer; }
   td.num { text-align: center; font-weight: 700; }
 
-  dialog { border: 0; border-radius: 20px; padding: 22px; width: min(480px, 94vw); box-shadow: 0 24px 70px rgba(10,42,102,.4); color: var(--ink); }
-  dialog::backdrop { background: rgba(10,42,102,.5); }
-  dialog.wide { width: min(640px, 96vw); }
+  /* ---- Bottom nav + FAB ---- */
+  .bnav { position: fixed; left: 0; right: 0; bottom: 0; display: none; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); z-index: 40; }
+  .bnav button { flex: 1; border: 0; background: transparent; color: var(--muted); font-weight: 700; font-size: 12.5px; padding: 6px 4px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: transform .1s; }
+  .bnav button:active { transform: scale(.9); }
+  .bnav button .ic { font-size: 20px; transition: transform .2s; }
+  .bnav button[aria-selected="true"] { color: var(--link); background: var(--sky); }
+  .bnav button[aria-selected="true"] .ic { transform: translateY(-2px) scale(1.15); }
+  .fab { position: fixed; right: 18px; bottom: calc(22px + env(safe-area-inset-bottom)); width: 58px; height: 58px; border-radius: 50%; border: 0; background: var(--blue); color: #fff; font-size: 30px; line-height: 1; box-shadow: 0 8px 20px var(--shadow); z-index: 45; transition: transform .15s; }
+  .fab:active { transform: scale(.88) rotate(90deg); }
+  @media (max-width: 720px) {
+    .bnav { display: flex; }
+    #tabsTop { display: none; }
+    .fab { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  }
+
+  /* ---- Dialogs (bottom sheets on phones) ---- */
+  dialog { border: 0; border-radius: 22px; padding: 22px; width: min(480px, 94vw); box-shadow: 0 24px 70px rgba(0,0,0,.4); background: var(--surface); color: var(--ink); max-height: 92vh; }
+  dialog::backdrop { background: rgba(5,12,30,.55); }
+  dialog.wide { width: min(660px, 96vw); }
+  dialog[open] { animation: sheet .22s ease-out; }
+  @keyframes sheet { from { transform: translateY(24px); opacity: 0; } }
+  @media (max-width: 560px) {
+    dialog { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 24px 24px 0 0; padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+    dialog.wide { width: 100%; }
+  }
   .acts { display: flex; gap: 8px; margin-top: 18px; justify-content: flex-end; flex-wrap: wrap; }
   .dhead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-  .bigage { background: var(--blue); color: #fff; border-radius: 16px; padding: 10px 16px; text-align: center; font-family: var(--display); font-weight: 800; font-size: 38px; line-height: 1; }
-  .bigage small { display: block; font-family: var(--body); font-weight: 600; font-size: 12px; opacity: .85; margin-top: 4px; }
+  .bigage { background: var(--blue); color: #fff; border-radius: 18px; padding: 10px 16px; min-width: 84px; text-align: center; font-family: var(--display); font-weight: 800; font-size: 40px; line-height: 1; }
+  .bigage small { display: block; font-family: var(--body); font-weight: 600; font-size: 12px; opacity: .88; margin-top: 4px; }
   .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
   .kv div { background: var(--sky); border-radius: 12px; padding: 8px 12px; font-size: 14px; }
-  .kv b { display: block; font-size: 16px; color: var(--navy); }
-  .arow { display: grid; grid-template-columns: 1fr 110px 90px auto; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
-  .arow .em { font-weight: 700; word-break: break-all; }
-  .arow .em small { display: block; color: var(--muted); font-weight: 400; }
-  .arow select { padding: 6px 8px; }
-  .pending { background: #fff6dc; border-radius: 12px; }
-  @media (max-width: 560px) { .arow { grid-template-columns: 1fr 1fr; } .arow .em { grid-column: 1 / -1; } }
-  @media (max-width: 520px) { .row { grid-template-columns: 46px 1fr; } .row .age { grid-column: 2; justify-self: start; display: flex; gap: 6px; align-items: baseline; } .age b { font-size: 24px; } }
+  .kv b { display: block; font-size: 16px; color: var(--title); }
+  .mrow { display: flex; align-items: center; gap: 12px; padding: 14px 4px; border-bottom: 1px solid var(--line); width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; text-align: left; font-weight: 700; font-size: 16px; position: relative; }
+  .mrow:last-child { border-bottom: 0; }
+  .mrow .ic { font-size: 22px; width: 30px; text-align: center; }
+  .mrow .dot { position: static; margin-left: auto; }
 
-  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 99px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 99; }
+  .arow { display: grid; grid-template-columns: 1fr 112px 92px auto auto; gap: 8px; align-items: center; padding: 10px 6px; border-top: 1px solid var(--line); border-radius: 10px; }
+  .arow .em { font-weight: 700; word-break: break-all; }
+  .arow .em small { display: block; color: var(--muted); font-weight: 400; word-break: normal; }
+  .arow select { padding: 7px 8px; font-size: 14px; }
+  .arow.pending { background: color-mix(in srgb, #ffd166 25%, var(--surface)); }
+  .newtag { background: #ffd166; color: #4a3500; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 99px; margin-left: 6px; }
+  @media (max-width: 640px) { .arow { grid-template-columns: 1fr 1fr; } .arow .em { grid-column: 1 / -1; } }
+
+  .toast { position: fixed; bottom: calc(90px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: var(--sel-bg); color: #fff; padding: 10px 18px; border-radius: 99px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 300; max-width: 90vw; text-align: center; }
   .toast.show { opacity: 1; }
   .loading { text-align: center; padding: 40px 0; color: var(--muted); }
-  .cf { position: fixed; top: -20px; width: 9px; height: 15px; z-index: 60; pointer-events: none; animation: fall linear forwards; }
+  .cf { position: fixed; top: -20px; width: 9px; height: 15px; z-index: 200; pointer-events: none; animation: fall linear forwards; }
   @keyframes fall { to { transform: translateY(105vh) rotate(720deg); opacity: .9; } }
-  @media (prefers-reduced-motion: reduce) { .cf { display: none; } .row, .btn { transition: none; } }
+  .cf2 { position: fixed; width: 8px; height: 12px; z-index: 200; pointer-events: none; }
+  .wobble { animation: wob .5s; }
+  @keyframes wob { 25% { transform: rotate(-12deg) scale(1.1); } 60% { transform: rotate(10deg) scale(1.1); } }
+  @media (prefers-reduced-motion: reduce) {
+    .cf, .cf2, .balloons, .gate .bl { display: none; }
+    .mascot, .gpanda { animation: none; }
+    .row, .btn, dialog[open] { transition: none; animation: none; }
+  }
 </style>
 </head>
 <body>
 
-<!-- Setup warning (shown only if firebaseConfig is not filled in) -->
+<!-- ============ Setup warning ============ -->
 <div class="gate" id="setup" hidden>
-  <div class="gcard"><h1>Belum disediakan</h1>
-    <p>Buka <b>index.html</b> dan isi <b>firebaseConfig</b> serta <b>OWNER_EMAIL</b> di bahagian atas skrip. Lihat README.md.</p></div>
+  <div class="gcard"><h1 data-i18n="setupTitle"></h1><p data-i18n="setupMsg"></p></div>
 </div>
 
-<!-- Sign in -->
+<!-- ============ Sign in ============ -->
 <div class="gate" id="login" hidden>
+  <div class="gtools">
+    <button class="icon-btn" data-act="lang" aria-label="Language">BM</button>
+    <button class="icon-btn" data-act="theme" aria-label="Theme">&#127769;</button>
+  </div>
   <div class="gcard">
+    <img class="gpanda" src="panda.png" alt="">
     <h1>ZAJ's Family Birthdays</h1>
-    <p>Log masuk dengan akaun Google anda. Akses perlu diluluskan oleh pemilik.</p>
-    <button class="btn gbtn" id="gBtn">
+    <p data-i18n="signinSub"></p>
+    <button class="btn block gbtn" id="gBtn">
       <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/></svg>
-      Log masuk dengan Google
+      <span data-i18n="signinBtn"></span>
     </button>
     <div class="err" id="lErr"></div>
   </div>
 </div>
 
-<!-- Waiting / blocked -->
-<div class="gate" id="wait" hidden>
+<!-- ============ Ask for name ============ -->
+<div class="gate" id="nameScr" hidden>
+  <div class="gtools">
+    <button class="icon-btn" data-act="lang" aria-label="Language">BM</button>
+    <button class="icon-btn" data-act="theme" aria-label="Theme">&#127769;</button>
+  </div>
   <div class="gcard">
-    <h1 id="wTitle">Menunggu kelulusan</h1>
-    <div class="msg" id="wMsg"></div>
-    <button class="btn ghost" id="wOut">Log keluar</button>
+    <img class="gpanda" src="panda.png" alt="">
+    <h1 data-i18n="nameTitle"></h1>
+    <p data-i18n="nameSub"></p>
+    <label for="nName" data-i18n="fullName"></label>
+    <input id="nName" type="text" autocomplete="name" maxlength="80">
+    <label for="nNote" data-i18n="noteLbl"></label>
+    <input id="nNote" type="text" maxlength="80" data-i18n-ph="notePh">
+    <div class="err" id="nErr"></div>
+    <button class="btn block" id="nSend" data-i18n="sendReq"></button>
+    <button class="btn ghost block" id="nSkipOut" data-i18n="signOut"></button>
   </div>
 </div>
 
-<!-- App -->
+<!-- ============ Waiting / blocked ============ -->
+<div class="gate" id="wait" hidden>
+  <div class="gtools">
+    <button class="icon-btn" data-act="lang" aria-label="Language">BM</button>
+    <button class="icon-btn" data-act="theme" aria-label="Theme">&#127769;</button>
+  </div>
+  <div class="gcard">
+    <img class="gpanda" src="panda.png" alt="">
+    <h1 id="wTitle"></h1>
+    <div class="msg" id="wMsg"></div>
+    <button class="btn ghost block" id="wEdit" data-i18n="editMine"></button>
+    <button class="btn ghost block" id="wOut" data-i18n="signOut" style="margin-top:8px"></button>
+  </div>
+</div>
+
+<!-- ============ App ============ -->
 <div class="wrap" id="app" hidden>
   <div class="top">
-    <h1>ZAJ's Family Birthdays</h1>
-    <span class="chip" id="who"></span>
-    <button class="btn ghost sm" id="accBtn" hidden>Akses <span class="dot" id="pendDot" hidden>0</span></button>
-    <button class="btn ghost sm" id="outBtn">Keluar</button>
+    <img class="logo" id="logo" src="panda.png" alt="">
+    <h1>ZAJ's Family Birthdays<small id="todayLine"></small></h1>
+    <button class="icon-btn" data-act="lang" aria-label="Language">BM</button>
+    <button class="icon-btn" data-act="theme" aria-label="Theme">&#127769;</button>
+    <button class="avatar" id="menuBtn" aria-label="Menu"><span id="avatarTxt">?</span><span class="dot" id="pendDot" hidden>0</span></button>
   </div>
 
-  <div id="hero" class="hero"><div class="loading" style="color:#fff">Memuatkan...</div></div>
+  <div id="hero" class="hero"><div class="loading" style="color:#fff" data-i18n="loading"></div></div>
+
+  <div id="stripWrap" hidden>
+    <div class="strip-h" data-i18n="nextUp"></div>
+    <div class="strip" id="strip"></div>
+  </div>
 
   <div class="yearbar">
-    <div class="lbl">Lihat umur pada tahun<small id="yearHint"></small></div>
+    <div class="lbl"><span data-i18n="viewAgeIn"></span><small id="yearHint"></small></div>
     <div class="stepper">
-      <button id="yPrev" aria-label="Tahun sebelum">&lsaquo;</button>
-      <input id="yIn" type="number" min="1900" max="2300" aria-label="Tahun">
-      <button id="yNext" aria-label="Tahun seterusnya">&rsaquo;</button>
+      <button id="yPrev" aria-label="-1">&lsaquo;</button>
+      <input id="yIn" type="number" min="1900" max="2300" aria-label="Year" inputmode="numeric">
+      <button id="yNext" aria-label="+1">&rsaquo;</button>
     </div>
     <div class="quick" id="yQuick"></div>
   </div>
 
   <div class="bar">
-    <div class="tabs" role="tablist">
-      <button class="tab" role="tab" data-v="upcoming" aria-selected="true">Akan datang</button>
-      <button class="tab" role="tab" data-v="month" aria-selected="false">Ikut bulan</button>
-      <button class="tab" role="tab" data-v="table" aria-selected="false">Jadual</button>
-    </div>
-    <input class="search" id="q" type="search" placeholder="Cari nama..." aria-label="Cari nama">
-    <button class="btn" id="addBtn" hidden>+ Tambah ahli</button>
+    <div class="tabs" role="tablist" id="tabsTop"></div>
+    <input class="search" id="q" type="search" data-i18n-ph="searchPh" data-i18n-aria="searchPh">
   </div>
 
   <div class="chips" id="chips"></div>
   <div class="stats" id="stats"></div>
   <div id="seed" hidden>
-    <div class="msg">Senarai ahli masih kosong. <button class="btn sm" id="seedBtn">Muat 44 ahli asal</button></div>
+    <div class="msg"><span data-i18n="seedMsg"></span> <button class="btn sm" id="seedBtn" data-i18n="seedBtn"></button></div>
   </div>
   <div id="list"></div>
 </div>
 
+<nav class="bnav" id="bottomNav" hidden></nav>
+<button class="fab" id="addBtn" hidden aria-label="Add">+</button>
+
+<!-- ============ Detail ============ -->
 <dialog id="detDlg">
   <div class="dhead">
     <div class="bigage" id="dAge"></div>
@@ -209,40 +344,85 @@
   </div>
   <div class="kv" id="dKv"></div>
   <div class="acts">
-    <button class="btn ghost" data-close>Tutup</button>
-    <button class="btn" id="dEdit" hidden>Ubah</button>
+    <button class="btn ghost" data-close data-i18n="close"></button>
+    <button class="btn" id="dWish">&#127881; <span data-i18n="wish"></span></button>
+    <button class="btn" id="dEdit" hidden data-i18n="edit"></button>
   </div>
 </dialog>
 
+<!-- ============ Member ============ -->
 <dialog id="memDlg">
-  <h3 id="memTitle">Tambah ahli</h3>
-  <label for="fName">Nama penuh</label>
-  <input id="fName" type="text">
-  <label for="fDob">Tarikh lahir</label>
+  <h3 id="memTitle"></h3>
+  <label for="fName" data-i18n="fullName"></label>
+  <input id="fName" type="text" maxlength="100">
+  <label for="fDob" data-i18n="dob"></label>
   <input id="fDob" type="date">
   <div class="err" id="memErr"></div>
   <div class="acts">
-    <button class="btn danger" id="delBtn">Padam</button>
-    <button class="btn ghost" data-close>Batal</button>
-    <button class="btn" id="saveBtn">Simpan</button>
+    <button class="btn danger" id="delBtn" data-i18n="delete"></button>
+    <button class="btn ghost" data-close data-i18n="cancel"></button>
+    <button class="btn" id="saveBtn" data-i18n="save"></button>
   </div>
 </dialog>
 
-<dialog id="accDlg" class="wide">
-  <h3>Siapa boleh melihat</h3>
-  <div style="color:var(--muted);font-size:14px;margin-top:4px">Orang yang log masuk dengan Google buat kali pertama muncul sebagai "Pending". Lulus untuk membenarkan mereka.</div>
-  <div id="accList" style="margin-top:10px"></div>
-  <h3 style="font-size:17px;margin-top:18px">Tambah orang</h3>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
-    <input id="nEmail" type="email" placeholder="Emel Google">
-    <input id="nName" type="text" placeholder="Nama">
+<!-- ============ Menu ============ -->
+<dialog id="menuDlg">
+  <div class="dhead">
+    <div class="avatar" style="width:52px;height:52px;border-radius:16px;font-size:24px" id="mAvatar">?</div>
+    <div><h3 id="mName" style="font-size:19px"></h3><div id="mMail" style="color:var(--muted);font-size:14px;word-break:break-all"></div></div>
   </div>
-  <div style="display:flex;gap:8px;margin-top:8px">
-    <select id="nRole" style="max-width:150px"><option value="viewer">Viewer</option><option value="admin">Admin</option></select>
-    <button class="btn" id="nAdd">Lulus &amp; tambah</button>
+  <button class="mrow" id="mAccess" hidden><span class="ic">&#128101;</span><span data-i18n="accessTitle"></span><span class="dot" id="mDot" hidden>0</span></button>
+  <button class="mrow" id="mInstall" hidden><span class="ic">&#128242;</span><span data-i18n="install"></span></button>
+  <button class="mrow" id="mOut"><span class="ic">&#128682;</span><span data-i18n="signOut"></span></button>
+  <div class="acts"><button class="btn ghost" data-close data-i18n="close"></button></div>
+</dialog>
+
+<!-- ============ iPhone install hint ============ -->
+<dialog id="iosDlg">
+  <h3 data-i18n="iosTitle"></h3>
+  <div class="msg" data-i18n="iosMsg"></div>
+  <div class="acts"><button class="btn" data-close data-i18n="ok"></button></div>
+</dialog>
+
+<!-- ============ Access list ============ -->
+<dialog id="accDlg" class="wide">
+  <h3 data-i18n="accessTitle"></h3>
+  <div style="color:var(--muted);font-size:14px;margin-top:4px" data-i18n="accessHint"></div>
+  <div id="accList" style="margin-top:10px"></div>
+  <h3 style="font-size:17px;margin-top:18px" data-i18n="addPerson"></h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
+    <input id="aEmail" type="email" data-i18n-ph="emailPh" autocomplete="off">
+    <input id="aName" type="text" data-i18n-ph="namePh" autocomplete="off">
+  </div>
+  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+    <select id="aRole" style="max-width:150px"><option value="viewer" data-i18n="roleViewer"></option><option value="admin" data-i18n="roleAdmin"></option></select>
+    <button class="btn" id="aAdd" data-i18n="approveAdd"></button>
   </div>
   <div class="err" id="accErr"></div>
-  <div class="acts"><button class="btn ghost" data-close>Tutup</button></div>
+  <div class="acts"><button class="btn ghost" data-close data-i18n="close"></button></div>
+</dialog>
+
+<!-- ============ Edit user ============ -->
+<dialog id="uDlg">
+  <h3 data-i18n="editUser"></h3>
+  <label for="uEmail" data-i18n="emailRO"></label>
+  <input id="uEmail" type="email" readonly>
+  <label for="uName" data-i18n="fullName"></label>
+  <input id="uName" type="text" maxlength="80">
+  <label for="uNote" data-i18n="noteLbl"></label>
+  <input id="uNote" type="text" maxlength="80" data-i18n-ph="notePh">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div><label for="uStatus" data-i18n="statusLbl"></label>
+      <select id="uStatus"><option value="approved" data-i18n="stApproved"></option><option value="pending" data-i18n="stPending"></option><option value="blocked" data-i18n="stBlocked"></option></select></div>
+    <div><label for="uRole" data-i18n="roleLbl"></label>
+      <select id="uRole"><option value="viewer" data-i18n="roleViewer"></option><option value="admin" data-i18n="roleAdmin"></option></select></div>
+  </div>
+  <div class="err" id="uErr"></div>
+  <div class="acts">
+    <button class="btn danger" id="uDel" data-i18n="delete"></button>
+    <button class="btn ghost" data-close data-i18n="cancel"></button>
+    <button class="btn" id="uSave" data-i18n="save"></button>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
@@ -252,7 +432,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-/* ====== FILL THESE IN (see README.md) ====== */
+/* ====== CONFIG ====== */
 const firebaseConfig = {
   apiKey: "AIzaSyCPtN-vCXWNdMHjJNpQN5MK8q_E5mYNLoA",
   authDomain: "zaj-birthday.firebaseapp.com",
@@ -262,7 +442,7 @@ const firebaseConfig = {
   appId: "1:138290666:web:5aef7ed8fdd8f52304fe93"
 };
 const OWNER_EMAIL = "zulfa37z@gmail.com";   // must match the email in firestore.rules
-/* =========================================== */
+/* ==================== */
 
 const SEED = [
   ['Mohamad Zamir Bin Zaini','1999-02-05'],['Zakiah Binti Zaini','1984-02-25'],['Muhammad Ammar Arrashid Bin Mohd Zamri','2016-02-29'],
@@ -282,14 +462,95 @@ const SEED = [
   ['Muhammad Fauzi Shazwan Bin Adey Shariduan','2006-12-05'],['Muhammad Asyraaf Aiman Bin Mohd Zamri','2009-12-17']
 ];
 
-const $ = id => document.getElementById(id);
-const MONTHS = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
-const SHORT = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+/* ================= Translations ================= */
+const T = {
+  en: {
+    setupTitle: 'Not set up yet', setupMsg: 'Open index.html and fill in firebaseConfig and OWNER_EMAIL. See README.md.',
+    signinSub: 'Sign in with your Google account. The owner must approve your access.', signinBtn: 'Sign in with Google',
+    nameTitle: 'Who are you?', nameSub: 'Enter your name so the owner knows who is asking for access.',
+    fullName: 'Full name', noteLbl: 'How are you related? (optional)', notePh: 'e.g. Zamir\'s wife, cousin',
+    sendReq: 'Send request', nameReq: 'Please enter your name.', signOut: 'Sign out', editMine: 'Edit my details',
+    waitTitle: 'Waiting for approval', blockedTitle: 'Access blocked',
+    waitMsg: 'Hi <b>{name}</b>! Your request for <b>{email}</b> was sent. This page opens by itself once the owner approves you.',
+    blockedMsg: 'Access for <b>{email}</b> has been blocked. Please contact the owner.',
+    loading: 'Loading...', nextUp: 'Next up', viewAgeIn: 'See ages in year',
+    hintThis: 'This year', hintFuture: '{n} years ahead', hintPast: '{n} years ago', yThis: 'This year',
+    tabUpcoming: 'Upcoming', tabMonths: 'By month', tabTable: 'Table', searchPh: 'Search name...', all: 'All',
+    showing: 'Showing <b>{n}</b> of {total} people &middot; average age in {year}: <b>{avg}</b>', unbornN: '{n} not born yet',
+    today: 'Today!', tomorrow: 'Tomorrow', inDays: 'in {n} days', born: 'Born {y}', ageIn: 'age {y}', unborn: 'not born yet', newborn: 'newborn', years: 'years',
+    nextBday: 'Next birthday', happy: 'Happy birthday!', turning: 'turning {n}', alsoWeek: 'Also this week:', daysToGo: 'days to go', noMembers: 'No people yet.',
+    wish: 'Send a wish', wishText: 'Happy birthday {name}! 🎂🎉 Wishing you a wonderful year ahead, full of happiness and blessings.',
+    milestone: 'Milestone', todayLine: 'Today is {d}', birthdaysToday: '{n} birthday today!',
+    ageNow: 'Age now', nextOn: 'Next birthday', timeLeft: 'Time left', willBe: 'Turns', yrs: '{y} years {m} months', notBorn: 'Not born yet',
+    close: 'Close', edit: 'Edit', ok: 'OK', delete: 'Delete', cancel: 'Cancel', save: 'Save',
+    addMember: 'Add person', editMember: 'Edit person', dob: 'Date of birth', fillBoth: 'Fill in name and date of birth.',
+    confirmDelMember: 'Delete this person?', saved: 'Saved', deleted: 'Deleted', seedMsg: 'The list is empty.', seedBtn: 'Load the original 44 people', seeded: '44 people loaded',
+    accessTitle: 'Access', accessHint: 'People who sign in for the first time appear here as Pending. Approve them to let them in. Tap Edit to change their details.',
+    addPerson: 'Add a person', emailPh: 'Google email', namePh: 'Name', approveAdd: 'Approve & add', roleViewer: 'Viewer', roleAdmin: 'Admin',
+    ownerLine: 'Owner (always admin)', editUser: 'Edit user', emailRO: 'Email (cannot be changed)', statusLbl: 'Status', roleLbl: 'Role',
+    stApproved: 'Approved', stPending: 'Pending', stBlocked: 'Blocked', newTag: 'NEW', confirmDelUser: 'Remove access for {email}?',
+    updated: 'Updated', accessGiven: 'Access given', badEmail: 'Invalid email.', nameNeeded: 'Name is required.',
+    install: 'Install app', iosTitle: 'Install on iPhone', iosMsg: 'Tap the Share button in Safari, then choose "Add to Home Screen".',
+    noPerm: 'You do not have permission for this.', menu: 'Menu', pendingN: '{n} waiting'
+  },
+  ms: {
+    setupTitle: 'Belum disediakan', setupMsg: 'Buka index.html dan isi firebaseConfig serta OWNER_EMAIL. Lihat README.md.',
+    signinSub: 'Log masuk dengan akaun Google anda. Pemilik perlu meluluskan akses anda.', signinBtn: 'Log masuk dengan Google',
+    nameTitle: 'Siapa anda?', nameSub: 'Masukkan nama supaya pemilik tahu siapa yang meminta akses.',
+    fullName: 'Nama penuh', noteLbl: 'Hubungan dengan keluarga (pilihan)', notePh: 'cth: isteri Zamir, sepupu',
+    sendReq: 'Hantar permintaan', nameReq: 'Sila masukkan nama anda.', signOut: 'Log keluar', editMine: 'Ubah butiran saya',
+    waitTitle: 'Menunggu kelulusan', blockedTitle: 'Akses disekat',
+    waitMsg: 'Hai <b>{name}</b>! Permintaan untuk <b>{email}</b> telah dihantar. Halaman ini akan dibuka sendiri selepas pemilik meluluskan.',
+    blockedMsg: 'Akses untuk <b>{email}</b> telah disekat. Sila hubungi pemilik.',
+    loading: 'Memuatkan...', nextUp: 'Seterusnya', viewAgeIn: 'Lihat umur pada tahun',
+    hintThis: 'Tahun ini', hintFuture: '{n} tahun akan datang', hintPast: '{n} tahun lepas', yThis: 'Tahun ini',
+    tabUpcoming: 'Akan datang', tabMonths: 'Ikut bulan', tabTable: 'Jadual', searchPh: 'Cari nama...', all: 'Semua',
+    showing: 'Menunjukkan <b>{n}</b> daripada {total} orang &middot; purata umur pada {year}: <b>{avg}</b>', unbornN: '{n} belum lahir',
+    today: 'Hari ini!', tomorrow: 'Esok', inDays: '{n} hari lagi', born: 'Lahir {y}', ageIn: 'umur {y}', unborn: 'belum lahir', newborn: 'baru lahir', years: 'tahun',
+    nextBday: 'Hari jadi seterusnya', happy: 'Selamat hari jadi!', turning: 'genap {n} tahun', alsoWeek: 'Minggu ini juga:', daysToGo: 'hari lagi', noMembers: 'Belum ada ahli.',
+    wish: 'Hantar ucapan', wishText: 'Selamat hari jadi {name}! 🎂🎉 Semoga panjang umur, murah rezeki dan sentiasa bahagia.',
+    milestone: 'Istimewa', todayLine: 'Hari ini {d}', birthdaysToday: '{n} hari jadi hari ini!',
+    ageNow: 'Umur sekarang', nextOn: 'Hari jadi seterusnya', timeLeft: 'Berapa lama lagi', willBe: 'Akan genap', yrs: '{y} tahun {m} bulan', notBorn: 'Belum lahir',
+    close: 'Tutup', edit: 'Ubah', ok: 'OK', delete: 'Padam', cancel: 'Batal', save: 'Simpan',
+    addMember: 'Tambah ahli', editMember: 'Ubah ahli', dob: 'Tarikh lahir', fillBoth: 'Isi nama dan tarikh lahir.',
+    confirmDelMember: 'Padam ahli ini?', saved: 'Disimpan', deleted: 'Dipadam', seedMsg: 'Senarai masih kosong.', seedBtn: 'Muat 44 ahli asal', seeded: '44 ahli dimuatkan',
+    accessTitle: 'Akses', accessHint: 'Orang yang log masuk buat kali pertama muncul di sini sebagai Pending. Lulus untuk membenarkan mereka. Tekan Ubah untuk menukar butiran.',
+    addPerson: 'Tambah orang', emailPh: 'Emel Google', namePh: 'Nama', approveAdd: 'Lulus & tambah', roleViewer: 'Viewer', roleAdmin: 'Admin',
+    ownerLine: 'Pemilik (sentiasa admin)', editUser: 'Ubah pengguna', emailRO: 'Emel (tidak boleh diubah)', statusLbl: 'Status', roleLbl: 'Peranan',
+    stApproved: 'Lulus', stPending: 'Pending', stBlocked: 'Sekat', newTag: 'BARU', confirmDelUser: 'Padam akses untuk {email}?',
+    updated: 'Dikemas kini', accessGiven: 'Akses diberi', badEmail: 'Emel tidak sah.', nameNeeded: 'Nama diperlukan.',
+    install: 'Pasang aplikasi', iosTitle: 'Pasang pada iPhone', iosMsg: 'Tekan butang Share dalam Safari, kemudian pilih "Add to Home Screen".',
+    noPerm: 'Anda tiada kebenaran untuk tindakan ini.', menu: 'Menu', pendingN: '{n} menunggu'
+  }
+};
+const MONTHS = {
+  en: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+  ms: ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember']
+};
+const SHORT = {
+  en: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  ms: ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis']
+};
 const COLORS = ['', '#9bb7ee','#c9a0f5','#f9e4a8','#f3c9f3','#ee8c8c','#b5e0b5','#7cc4f5','#f2bd3c','#ee77ee','#ccf59a','#9fd0d9','#fbf86a'];
+
+const $ = id => document.getElementById(id);
+const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+const fetchStore = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const buzz = (ms = 10) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+let lang = fetchStore('zaj_lang') || (/^(ms|id)/i.test(navigator.language || '') ? 'ms' : 'en');
+const t = (k, v) => {
+  let s = (T[lang] && T[lang][k]) || T.en[k] || k;
+  if (v) Object.keys(v).forEach(x => { s = s.split('{' + x + '}').join(v[x]); });
+  return s;
+};
+const MN = () => MONTHS[lang], SH = () => SHORT[lang];
+
 const NOW = new Date(); NOW.setHours(0,0,0,0);
 const THIS_YEAR = NOW.getFullYear();
 
-if (firebaseConfig.apiKey.startsWith('PASTE')) { $('setup').hidden = false; throw new Error('Fill in firebaseConfig'); }
+if (firebaseConfig.apiKey.startsWith('PASTE')) { applyI18n(); $('setup').hidden = false; throw new Error('Fill in firebaseConfig'); }
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -298,16 +559,61 @@ const db = getFirestore(app);
 let user = null, members = [], accessList = [];
 let view = 'upcoming', year = THIS_YEAR, monthFilter = 0, editingId = null, detailId = null, sortKey = 'month', sortDir = 1;
 let unsubMe = null, unsubMembers = null, unsubUsers = null;
+let myDocData = null, myAuth = null, nameMode = 'create', waitState = null, deferredInstall = null, editingUser = null;
 
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); };
-const errMsg = e => (e && e.code === 'permission-denied') ? 'Anda tiada kebenaran untuk tindakan ini.' : (e && e.message) || String(e);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast = m => { const el = $('toast'); el.textContent = m; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2200); };
+const errMsg = e => (e && e.code === 'permission-denied') ? t('noPerm') : (e && e.message) || String(e);
+const shortName = n => n.split(' ').slice(0, 2).join(' ');
 
-/* ---------- screens ---------- */
-function screen(name) { ['setup','login','wait','app'].forEach(s => $(s).hidden = s !== name); }
+/* ================= Language & theme ================= */
+function applyI18n() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  document.querySelectorAll('[data-act="lang"]').forEach(b => { b.textContent = lang === 'en' ? 'BM' : 'EN'; });
+}
+function applyTheme() {
+  const th = document.documentElement.getAttribute('data-theme');
+  document.querySelectorAll('[data-act="theme"]').forEach(b => { b.innerHTML = th === 'dark' ? '&#9728;&#65039;' : '&#127769;'; });
+  $('themeColor').setAttribute('content', th === 'dark' ? '#0a1224' : '#1d5fe0');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  buzz();
+  if (b.dataset.act === 'lang') {
+    lang = lang === 'en' ? 'ms' : 'en'; store('zaj_lang', lang);
+    applyI18n(); refreshAll();
+  } else if (b.dataset.act === 'theme') {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next); store('zaj_theme', next); applyTheme();
+  }
+});
+function refreshAll() {
+  if (waitState) paintWait();
+  if (user) { buildYearBar(); buildTabs(); setHeader(); render(); if ($('accDlg').open) paintAccess(); }
+}
+
+/* ================= Screens ================= */
+function screen(name) {
+  ['setup','login','nameScr','wait','app'].forEach(s => { $(s).hidden = s !== name; });
+  $('bottomNav').hidden = name !== 'app';
+  if (name !== 'app') $('addBtn').hidden = true;
+  if (name === 'login' || name === 'nameScr' || name === 'wait') balloonsFor(name);
+}
+function balloonsFor(id) {
+  const g = $(id); if (g.querySelector('.bl')) return;
+  const em = ['🎈','🎈','🎉','🎂','🎈','✨'];
+  for (let i = 0; i < 6; i++) {
+    const s = document.createElement('span'); s.className = 'bl'; s.textContent = em[i];
+    s.style.left = (8 + i * 16) + '%'; s.style.animationDuration = (11 + i * 2) + 's'; s.style.animationDelay = (-i * 3) + 's';
+    g.appendChild(s);
+  }
+}
 function unsubAll() { [unsubMe, unsubMembers, unsubUsers].forEach(f => f && f()); unsubMe = unsubMembers = unsubUsers = null; }
 
-/* ---------- date maths ---------- */
+/* ================= Date maths ================= */
 const parse = dob => { const p = dob.split('-').map(Number); return { y: p[0], m: p[1], d: p[2] }; };
 function occ(p, y) { let d = new Date(y, p.m - 1, p.d); if (p.m === 2 && p.d === 29 && d.getMonth() !== 1) d = new Date(y, 1, 28); return d; }
 function enrich(m) {
@@ -317,137 +623,249 @@ function enrich(m) {
   return { id: m.id, name: m.name, dob: m.dob, p, next, days, turning: next.getFullYear() - p.y, ageY: year - p.y };
 }
 const ageLabel = a => a < 0 ? '-' : String(a);
-const ageSub = a => a < 0 ? 'belum lahir' : a === 0 ? 'baru lahir' : 'tahun';
-const whenText = d => d === 0 ? 'Hari ini!' : d === 1 ? 'Esok' : d + ' hari lagi';
+const whenText = d => d === 0 ? t('today') : d === 1 ? t('tomorrow') : t('inDays', { n: d });
+const isMilestone = n => n === 1 || n === 18 || n === 21 || (n >= 10 && n % 10 === 0);
 function exactAge(p) {
   let y = THIS_YEAR - p.y, mo = NOW.getMonth() + 1 - p.m; const d = NOW.getDate() - p.d;
   if (d < 0) mo--; if (mo < 0) { y--; mo += 12; }
-  return y < 0 ? 'Belum lahir' : y + ' tahun ' + mo + ' bulan';
+  return y < 0 ? t('notBorn') : t('yrs', { y, m: mo });
 }
 
-/* ---------- auth flow ---------- */
-$('gBtn').addEventListener('click', async () => {
-  $('lErr').textContent = '';
-  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
-  catch (e) { $('lErr').textContent = errMsg(e); }
-});
-$('wOut').addEventListener('click', () => signOut(auth));
-$('outBtn').addEventListener('click', () => signOut(auth));
-
-onAuthStateChanged(auth, async u => {
-  unsubAll(); user = null;
-  if (!u) { screen('login'); return; }
-  const email = u.email.toLowerCase();
-
-  if (email === OWNER_EMAIL.toLowerCase()) {
-    user = { email, name: u.displayName || 'Pemilik', role: 'admin' };
-    startApp(); return;
-  }
-  const ref = doc(db, 'users', email);
-  try {
-    const snap = await getDoc(ref);
-    if (!snap.exists()) await setDoc(ref, { name: u.displayName || '', status: 'pending', role: 'viewer', requested: serverTimestamp() });
-  } catch (e) { $('lErr').textContent = errMsg(e); screen('login'); return; }
-
-  // Live: reacts instantly when the owner approves or changes the role
-  unsubMe = onSnapshot(ref, s => {
-    const d = s.data(); if (!d) return;
-    if (d.status === 'approved') {
-      user = { email, name: d.name || u.displayName || email, role: d.role };
-      startApp();
-    } else {
-      if (unsubMembers) { unsubMembers(); unsubMembers = null; }
-      $('wTitle').textContent = d.status === 'blocked' ? 'Akses disekat' : 'Menunggu kelulusan';
-      $('wMsg').innerHTML = d.status === 'blocked'
-        ? 'Akses untuk <b>' + esc(email) + '</b> telah disekat. Hubungi pemilik.'
-        : 'Permintaan akses untuk <b>' + esc(email) + '</b> telah dihantar. Minta pemilik meluluskan; halaman ini akan dibuka sendiri selepas diluluskan.';
-      screen('wait');
-    }
-  }, e => { $('lErr').textContent = errMsg(e); screen('login'); });
-});
-
-function startApp() {
-  const admin = user.role === 'admin';
-  screen('app');
-  $('who').textContent = (user.name || user.email) + (admin ? ' (admin)' : '');
-  $('addBtn').hidden = !admin; $('accBtn').hidden = !admin;
-  buildYearBar();
-  if (unsubMembers) unsubMembers();
-  unsubMembers = onSnapshot(collection(db, 'members'), snap => {
-    members = snap.docs.map(d => ({ id: d.id, name: d.data().name, dob: d.data().dob }));
-    render();
-  }, e => { $('hero').innerHTML = '<div class="loading" style="color:#fff">Gagal memuatkan: ' + esc(errMsg(e)) + '</div>'; });
-  if (unsubUsers) { unsubUsers(); unsubUsers = null; }
-  if (admin) {
-    unsubUsers = onSnapshot(collection(db, 'users'), snap => {
-      accessList = snap.docs.map(d => ({ email: d.id, ...d.data() }));
-      const pend = accessList.filter(x => x.status === 'pending').length;
-      $('pendDot').hidden = !pend; $('pendDot').textContent = pend;
-      if ($('accDlg').open) paintAccess();
-    });
+/* ================= Effects ================= */
+function burst(x, y, n = 36) {
+  if (reduce()) return;
+  const cols = ['#ffd166', '#ff6b8b', '#7aa7ff', '#ffffff', '#5ee0b0', '#c9a0f5'];
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i'); s.className = 'cf2';
+    s.style.left = x + 'px'; s.style.top = y + 'px'; s.style.background = cols[i % cols.length];
+    if (i % 3 === 0) s.style.borderRadius = '50%';
+    document.body.appendChild(s);
+    const a = Math.random() * Math.PI * 2, v = 70 + Math.random() * 150;
+    const dx = Math.cos(a) * v, dy = Math.sin(a) * v - 70;
+    const an = s.animate([
+      { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+      { transform: 'translate(' + dx + 'px,' + (dy + 230) + 'px) rotate(' + (Math.random() * 720) + 'deg)', opacity: 0 }
+    ], { duration: 900 + Math.random() * 700, easing: 'cubic-bezier(.2,.7,.3,1)' });
+    an.onfinish = () => s.remove();
   }
 }
-
-/* ---------- year bar ---------- */
-function buildYearBar() {
-  $('yIn').value = year;
-  const q = $('yQuick'); q.innerHTML = '';
-  [['Tahun ini', THIS_YEAR], ['+1', THIS_YEAR + 1], ['+5', THIS_YEAR + 5], ['+10', THIS_YEAR + 10]].forEach(x => {
-    const b = document.createElement('button'); b.textContent = x[0] === 'Tahun ini' ? x[0] : x[1];
-    b.addEventListener('click', () => setYear(x[1])); q.appendChild(b);
-  });
-  $('yearHint').textContent = year === THIS_YEAR ? 'Tahun ini' : year > THIS_YEAR ? (year - THIS_YEAR) + ' tahun akan datang' : (THIS_YEAR - year) + ' tahun lepas';
-}
-function setYear(y) { y = parseInt(y, 10); if (isNaN(y)) return; year = Math.max(1900, Math.min(2300, y)); buildYearBar(); render(); }
-$('yPrev').addEventListener('click', () => setYear(year - 1));
-$('yNext').addEventListener('click', () => setYear(year + 1));
-$('yIn').addEventListener('change', () => setYear($('yIn').value));
-
-/* ---------- hero ---------- */
-let confettiDone = false;
-function renderHero(all) {
-  const hero = $('hero');
-  if (!all.length) { hero.innerHTML = '<div class="loading" style="color:#fff">Belum ada ahli.</div>'; return; }
-  const sorted = all.slice().sort((a, b) => a.days - b.days);
-  const f = sorted[0], same = sorted.filter(x => x.days === f.days);
-  let html = '<div class="t">' + (f.days === 0 ? 'Selamat hari jadi!' : 'Hari jadi seterusnya') + '</div>' +
-    '<div class="who">' + same.map(x => esc(x.name)).join(' &amp; ') + '</div>' +
-    '<div class="w">' + whenText(f.days) + ' &middot; ' + f.next.getDate() + ' ' + MONTHS[f.next.getMonth()] + ' ' + f.next.getFullYear() + ' &middot; ' + same.map(x => 'genap ' + x.turning + ' tahun').join(', ') + '</div>' +
-    '<div class="big">' + (f.days === 0 ? '&#127874;' : f.days) + '</div>';
-  const soon = sorted.filter(x => x.days > f.days && x.days <= 7);
-  if (soon.length) html += '<div class="oth">Minggu ini juga: ' + soon.map(x => esc(x.name.split(' ').slice(0, 2).join(' ')) + ' (' + x.next.getDate() + ' ' + SHORT[x.next.getMonth()] + ')').join(', ') + '</div>';
-  hero.innerHTML = html;
-  if (f.days === 0 && !confettiDone) { confettiDone = true; confetti(); }
-}
-function confetti() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const cols = ['#1d5fe0', '#7aa7ff', '#ffffff', '#0a2a66', '#ffd166'];
-  for (let i = 0; i < 60; i++) {
+function rain() {
+  if (reduce()) return;
+  const cols = ['#1d5fe0', '#7aa7ff', '#ffffff', '#ffd166', '#ff6b8b'];
+  for (let i = 0; i < 70; i++) {
     const s = document.createElement('i'); s.className = 'cf';
     s.style.left = Math.random() * 100 + 'vw'; s.style.background = cols[i % cols.length];
     s.style.animationDuration = (2.5 + Math.random() * 2.5) + 's'; s.style.animationDelay = (Math.random() * 1.2) + 's';
     document.body.appendChild(s); setTimeout(() => s.remove(), 7000);
   }
 }
+function countUp(el, to, ms = 650) {
+  if (reduce() || to <= 0) { el.textContent = to; return; }
+  const t0 = performance.now();
+  (function f(now) {
+    const p = Math.min(1, (now - t0) / ms);
+    el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(f);
+  })(t0);
+}
+function sendWish(names, turning) {
+  const text = t('wishText', { name: names, n: turning });
+  if (navigator.share) navigator.share({ text }).catch(() => {});
+  else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+}
 
-/* ---------- list ---------- */
+/* ================= Auth flow ================= */
+$('gBtn').addEventListener('click', async () => {
+  $('lErr').textContent = '';
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { $('lErr').textContent = errMsg(e); }
+});
+['wOut', 'nSkipOut', 'mOut'].forEach(id => $(id).addEventListener('click', () => { $('menuDlg').close(); signOut(auth); }));
+
+onAuthStateChanged(auth, async u => {
+  unsubAll(); user = null; waitState = null; myAuth = u;
+  if (!u) { screen('login'); return; }
+  const email = u.email.toLowerCase();
+
+  if (email === OWNER_EMAIL.toLowerCase()) {
+    user = { email, name: u.displayName || 'Owner', role: 'admin' };
+    startApp(); return;
+  }
+  const ref = doc(db, 'users', email);
+  try {
+    const snap = await getDoc(ref);
+    myDocData = snap.exists() ? snap.data() : null;
+  } catch (e) { $('lErr').textContent = errMsg(e); screen('login'); return; }
+
+  // New person (or a record without a name): ask for their name first
+  if (!myDocData || !myDocData.name) {
+    nameMode = myDocData ? 'update' : 'create';
+    showNameScreen(u); return;
+  }
+  listenMe(ref, email, u);
+});
+
+function showNameScreen(u) {
+  $('nName').value = (myDocData && myDocData.name) || (u && u.displayName) || '';
+  $('nNote').value = (myDocData && myDocData.note) || '';
+  $('nErr').textContent = '';
+  $('nSkipOut').hidden = false;
+  screen('nameScr'); $('nName').focus();
+}
+$('nSend').addEventListener('click', async () => {
+  const name = $('nName').value.trim(), note = $('nNote').value.trim();
+  if (!name) { $('nErr').textContent = t('nameReq'); return; }
+  const email = myAuth.email.toLowerCase(), ref = doc(db, 'users', email);
+  $('nSend').disabled = true;
+  try {
+    if (nameMode === 'create') await setDoc(ref, { name, note, status: 'pending', role: 'viewer', requested: serverTimestamp() });
+    else await updateDoc(ref, { name, note });
+    myDocData = Object.assign({}, myDocData || {}, { name, note, status: (myDocData && myDocData.status) || 'pending' });
+    nameMode = 'update';
+    if (!unsubMe) listenMe(ref, email, myAuth);
+    else { waitState = Object.assign({}, waitState, { name, note }); paintWait(); screen('wait'); }
+  } catch (e) { $('nErr').textContent = errMsg(e); }
+  $('nSend').disabled = false;
+});
+$('wEdit').addEventListener('click', () => { nameMode = 'update'; showNameScreen(myAuth); });
+
+function listenMe(ref, email, u) {
+  unsubMe = onSnapshot(ref, s => {
+    const d = s.data(); if (!d) return;
+    myDocData = d;
+    if (d.status === 'approved') {
+      user = { email, name: d.name || u.displayName || email, role: d.role };
+      startApp();
+    } else {
+      if (unsubMembers) { unsubMembers(); unsubMembers = null; }
+      waitState = { email, name: d.name, note: d.note, status: d.status };
+      paintWait(); screen('wait');
+    }
+  }, e => { $('lErr').textContent = errMsg(e); screen('login'); });
+}
+function paintWait() {
+  if (!waitState) return;
+  const blocked = waitState.status === 'blocked';
+  $('wTitle').textContent = t(blocked ? 'blockedTitle' : 'waitTitle');
+  $('wMsg').innerHTML = t(blocked ? 'blockedMsg' : 'waitMsg', { name: esc(waitState.name || ''), email: esc(waitState.email) });
+  $('wEdit').hidden = blocked;
+}
+
+/* ================= App start ================= */
+function setHeader() {
+  const admin = user.role === 'admin';
+  const nm = user.name || user.email;
+  $('avatarTxt').textContent = nm.trim().charAt(0).toUpperCase();
+  $('mAvatar').textContent = nm.trim().charAt(0).toUpperCase();
+  $('mName').textContent = nm + (admin ? ' (admin)' : '');
+  $('mMail').textContent = user.email;
+  $('addBtn').hidden = !admin; $('mAccess').hidden = !admin;
+  const d = new Date().toLocaleDateString(lang === 'ms' ? 'ms-MY' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('todayLine').textContent = t('todayLine', { d });
+  updateInstallRow();
+}
+function startApp() {
+  screen('app');
+  setHeader(); buildYearBar(); buildTabs();
+  $('addBtn').hidden = user.role !== 'admin';
+  if (unsubMembers) unsubMembers();
+  unsubMembers = onSnapshot(collection(db, 'members'), snap => {
+    members = snap.docs.map(d => ({ id: d.id, name: d.data().name, dob: d.data().dob }));
+    render();
+  }, e => { $('hero').innerHTML = '<div class="loading" style="color:#fff">' + esc(errMsg(e)) + '</div>'; });
+  if (unsubUsers) { unsubUsers(); unsubUsers = null; }
+  if (user.role === 'admin') {
+    unsubUsers = onSnapshot(collection(db, 'users'), snap => {
+      accessList = snap.docs.map(d => ({ email: d.id, ...d.data() }));
+      const pend = accessList.filter(x => x.status === 'pending').length;
+      [$('pendDot'), $('mDot')].forEach(el => { el.hidden = !pend; el.textContent = pend; });
+      if ($('accDlg').open) paintAccess();
+    });
+  }
+}
+
+/* ================= Tabs / year ================= */
+const TABS = [['upcoming', 'tabUpcoming', '🎂'], ['month', 'tabMonths', '🗓️'], ['table', 'tabTable', '📋']];
+function buildTabs() {
+  $('tabsTop').innerHTML = TABS.map(x => '<button class="tab" role="tab" data-v="' + x[0] + '" aria-selected="' + (view === x[0]) + '">' + t(x[1]) + '</button>').join('');
+  $('bottomNav').innerHTML = TABS.map(x => '<button data-v="' + x[0] + '" aria-selected="' + (view === x[0]) + '"><span class="ic">' + x[2] + '</span>' + t(x[1]) + '</button>').join('');
+}
+function setView(v) { if (v === view) return; view = v; buildTabs(); render(); buzz(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+document.addEventListener('click', e => { const b = e.target.closest('#tabsTop [data-v], #bottomNav [data-v]'); if (b) setView(b.dataset.v); });
+
+function buildYearBar() {
+  $('yIn').value = year;
+  const q = $('yQuick'); q.innerHTML = '';
+  [[t('yThis'), THIS_YEAR], ['+1', THIS_YEAR + 1], ['+5', THIS_YEAR + 5], ['+10', THIS_YEAR + 10]].forEach(x => {
+    const b = document.createElement('button'); b.textContent = x[0] === t('yThis') ? x[0] : x[1];
+    b.addEventListener('click', () => { buzz(); setYear(x[1]); }); q.appendChild(b);
+  });
+  $('yearHint').textContent = year === THIS_YEAR ? t('hintThis') : year > THIS_YEAR ? t('hintFuture', { n: year - THIS_YEAR }) : t('hintPast', { n: THIS_YEAR - year });
+}
+function setYear(y) { y = parseInt(y, 10); if (isNaN(y)) return; year = Math.max(1900, Math.min(2300, y)); buildYearBar(); render(); }
+$('yPrev').addEventListener('click', () => { buzz(); setYear(year - 1); });
+$('yNext').addEventListener('click', () => { buzz(); setYear(year + 1); });
+$('yIn').addEventListener('change', () => setYear($('yIn').value));
+
+/* ================= Hero ================= */
+let rainDone = false, lastCount = null;
+function renderHero(all) {
+  const hero = $('hero');
+  if (!all.length) { hero.innerHTML = '<div class="loading" style="color:#fff">' + t('noMembers') + '</div>'; $('stripWrap').hidden = true; return; }
+  const sorted = all.slice().sort((a, b) => a.days - b.days);
+  const f = sorted[0], same = sorted.filter(x => x.days === f.days);
+  const isToday = f.days === 0;
+  let html = '<div class="balloons">' + [8, 30, 52, 72, 90].map((l, i) => '<span style="left:' + l + '%;animation-duration:' + (9 + i * 2) + 's;animation-delay:' + (-i * 2.5) + 's">' + (i % 2 ? '🎈' : '🎉') + '</span>').join('') + '</div>' +
+    '<div class="hero-in"><div class="t">' + (isToday ? '🎂 ' + t('happy') : t('nextBday')) + '</div>' +
+    '<div class="who">' + same.map(x => esc(x.name)).join(' &amp; ') + '</div>' +
+    '<div class="w">' + f.next.getDate() + ' ' + MN()[f.next.getMonth()] + ' ' + f.next.getFullYear() + ' &middot; ' + same.map(x => t('turning', { n: x.turning })).join(', ') + '</div>';
+  html += isToday
+    ? '<div class="count"><b>🎉</b></div><button class="btn wish" id="wishBtn">🎁 ' + t('wish') + '</button>'
+    : '<div class="count"><b id="hcount">' + f.days + '</b><span>' + t('daysToGo') + '</span></div>';
+  const soon = sorted.filter(x => x.days > f.days && x.days <= 7);
+  if (soon.length) html += '<div class="oth">' + t('alsoWeek') + ' ' + soon.map(x => esc(shortName(x.name)) + ' (' + x.next.getDate() + ' ' + SH()[x.next.getMonth()] + ')').join(', ') + '</div>';
+  html += '</div><img class="mascot" src="panda.png" alt="">';
+  hero.innerHTML = html;
+  hero.dataset.names = same.map(x => shortName(x.name)).join(' & '); hero.dataset.turning = f.turning;
+  if (!isToday && lastCount !== f.days) { lastCount = f.days; countUp($('hcount'), f.days); }
+  if (isToday && !rainDone) { rainDone = true; rain(); buzz([30, 40, 30]); }
+
+  // "Next up" strip (people after the hero group)
+  const rest = sorted.slice(same.length, same.length + 8);
+  $('stripWrap').hidden = !rest.length;
+  $('strip').innerHTML = rest.map(x => '<button class="scard" style="--c:' + COLORS[x.p.m] + '" data-id="' + esc(x.id) + '"><b>' + x.next.getDate() + ' ' + SH()[x.next.getMonth()] + '</b><div class="n">' + esc(shortName(x.name)) + '</div><div class="d">' + whenText(x.days) + ' &middot; ' + x.turning + '</div></button>').join('');
+}
+$('hero').addEventListener('click', e => {
+  if (e.target.closest('#wishBtn')) { sendWish($('hero').dataset.names, $('hero').dataset.turning); return; }
+  burst(e.clientX, e.clientY); buzz(15);
+});
+$('logo').addEventListener('click', e => {
+  const r = e.target.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 30); buzz(20);
+  e.target.classList.remove('wobble'); void e.target.offsetWidth; e.target.classList.add('wobble');
+});
+$('strip').addEventListener('click', e => { const c = e.target.closest('[data-id]'); if (c) { buzz(); openDetail(byId(c.dataset.id)); } });
+
+/* ================= List ================= */
 function renderChips(all) {
-  let h = '<button class="mchip" data-m="0" aria-pressed="' + (monthFilter === 0) + '">Semua (' + all.length + ')</button>';
+  let h = '<button class="mchip" data-m="0" aria-pressed="' + (monthFilter === 0) + '">' + t('all') + ' (' + all.length + ')</button>';
   for (let m = 1; m <= 12; m++) {
     const n = all.filter(x => x.p.m === m).length;
-    h += '<button class="mchip" style="--c:' + COLORS[m] + '" data-m="' + m + '" aria-pressed="' + (monthFilter === m) + '"><i></i>' + SHORT[m - 1] + ' ' + n + '</button>';
+    h += '<button class="mchip" style="--c:' + COLORS[m] + '" data-m="' + m + '" aria-pressed="' + (monthFilter === m) + '"><i></i>' + SH()[m - 1] + ' ' + n + '</button>';
   }
   $('chips').innerHTML = h;
 }
-$('chips').addEventListener('click', e => { const b = e.target.closest('.mchip'); if (!b) return; monthFilter = Number(b.dataset.m); render(); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('.mchip'); if (!b) return; buzz(); monthFilter = Number(b.dataset.m); render(); });
 
 function rowHtml(x) {
   const admin = user && user.role === 'admin';
+  const ageTxt = x.ageY < 0 ? t('unborn') : x.ageY === 0 ? t('newborn') : t('ageIn', { y: year });
   return '<div class="row' + (x.days === 0 ? ' today' : '') + '" style="--c:' + COLORS[x.p.m] + '" tabindex="0" role="button" data-id="' + esc(x.id) + '">' +
-    '<div class="dy">' + x.p.d + '<small>' + SHORT[x.p.m - 1] + '</small></div>' +
-    '<div><div class="nm">' + esc(x.name) + '</div><div class="sb"><span class="tg' + (x.days <= 7 ? ' hot' : '') + '">' + whenText(x.days) + '</span><span>Lahir ' + x.p.y + '</span>' +
-    (admin ? '<button class="pen" data-edit="' + esc(x.id) + '">Ubah</button>' : '') + '</div></div>' +
-    '<div class="age"><b>' + ageLabel(x.ageY) + '</b><span>' + (x.ageY >= 1 ? 'umur ' + year : ageSub(x.ageY)) + '</span></div></div>';
+    '<div class="dy">' + x.p.d + '<small>' + SH()[x.p.m - 1] + '</small></div>' +
+    '<div><div class="nm">' + (x.days === 0 ? '🎂 ' : '') + esc(x.name) + '</div><div class="sb"><span class="tg' + (x.days <= 7 ? ' hot' : '') + '">' + whenText(x.days) + '</span>' +
+    (isMilestone(x.turning) && x.days <= 60 ? '<span class="tg ms">🎉 ' + t('milestone') + ' ' + x.turning + '</span>' : '') +
+    '<span>' + t('born', { y: x.p.y }) + '</span>' +
+    (admin ? '<button class="pen" data-edit="' + esc(x.id) + '">' + t('edit') + '</button>' : '') + '</div></div>' +
+    '<div class="age"><b>' + ageLabel(x.ageY) + '</b><span>' + ageTxt + '</span></div></div>';
 }
 function tableHtml(f) {
   const rows = f.slice().sort((a, b) => {
@@ -458,10 +876,10 @@ function tableHtml(f) {
     else { A = a.p.m * 100 + a.p.d; B = b.p.m * 100 + b.p.d; }
     return (A < B ? -1 : A > B ? 1 : 0) * sortDir;
   });
-  let h = '<div class="tw"><table><thead><tr><th data-s="month">Bil</th><th data-s="name">Nama</th><th data-s="dob">Tarikh lahir</th><th data-s="age">Umur ' + year + '</th><th data-s="month">Bulan</th></tr></thead><tbody>';
+  let h = '<div class="tw"><table><thead><tr><th data-s="month">#</th><th data-s="name">' + t('fullName') + '</th><th data-s="dob">' + t('dob') + '</th><th data-s="age">' + t('ageIn', { y: year }) + '</th><th data-s="month">' + t('tabMonths') + '</th></tr></thead><tbody>';
   rows.forEach((x, i) => {
     h += '<tr class="clk" data-id="' + esc(x.id) + '" style="--c:' + COLORS[x.p.m] + '"><td class="num">' + (i + 1) + '</td><td>' + esc(x.name) + '</td><td>' +
-      ('0' + x.p.d).slice(-2) + '.' + ('0' + x.p.m).slice(-2) + '.' + x.p.y + '</td><td class="num">' + ageLabel(x.ageY) + '</td><td>' + MONTHS[x.p.m - 1] + '</td></tr>';
+      ('0' + x.p.d).slice(-2) + '.' + ('0' + x.p.m).slice(-2) + '.' + x.p.y + '</td><td class="num">' + ageLabel(x.ageY) + '</td><td>' + MN()[x.p.m - 1] + '</td></tr>';
   });
   return h + '</tbody></table></div>';
 }
@@ -474,24 +892,24 @@ function render() {
   const f = all.filter(x => (!monthFilter || x.p.m === monthFilter) && (!q || x.name.toLowerCase().includes(q)));
   const alive = f.filter(x => x.ageY >= 0);
   const avg = alive.length ? Math.round(alive.reduce((s, x) => s + x.ageY, 0) / alive.length) : 0;
-  $('stats').innerHTML = 'Menunjukkan <b>' + f.length + '</b> daripada ' + all.length + ' ahli &middot; purata umur pada ' + year + ': <b>' + avg + '</b>' + (alive.length < f.length ? ' &middot; ' + (f.length - alive.length) + ' belum lahir' : '');
+  $('stats').innerHTML = t('showing', { n: f.length, total: all.length, year, avg }) + (alive.length < f.length ? ' &middot; ' + t('unbornN', { n: f.length - alive.length }) : '');
   let html = '';
-  if (!f.length) html = all.length ? '<div class="empty">Tiada nama yang sepadan.</div>' : '';
+  if (!f.length) html = all.length ? '<div class="empty">&#128533;</div>' : '';
   else if (view === 'upcoming') html = f.slice().sort((a, b) => a.days - b.days).map(rowHtml).join('');
   else if (view === 'table') html = tableHtml(f);
   else for (let m = 1; m <= 12; m++) {
     const g = f.filter(x => x.p.m === m).sort((a, b) => a.p.d - b.p.d);
-    if (g.length) html += '<section class="month"><h2><span class="sw" style="--c:' + COLORS[m] + '"></span>' + MONTHS[m - 1] + ' (' + g.length + ')</h2>' + g.map(rowHtml).join('') + '</section>';
+    if (g.length) html += '<section class="month"><h2><span class="sw" style="--c:' + COLORS[m] + '"></span>' + MN()[m - 1] + ' (' + g.length + ')</h2>' + g.map(rowHtml).join('') + '</section>';
   }
   $('list').innerHTML = html;
 }
-document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
-  view = b.dataset.v;
-  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t === b ? 'true' : 'false'));
-  render();
-}));
 $('q').addEventListener('input', render);
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => {
+  if (e.target !== d) return;                      // only clicks on the dim backdrop, not the padding
+  const r = d.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+}));
 
 const byId = id => members.find(m => m.id === id);
 $('list').addEventListener('click', e => {
@@ -499,50 +917,67 @@ $('list').addEventListener('click', e => {
   if (ed) { e.stopPropagation(); openMember(byId(ed.dataset.edit)); return; }
   const th = e.target.closest('th[data-s]');
   if (th) { if (sortKey === th.dataset.s) sortDir *= -1; else { sortKey = th.dataset.s; sortDir = 1; } render(); return; }
-  const r = e.target.closest('[data-id]'); if (r) openDetail(byId(r.dataset.id));
+  const r = e.target.closest('[data-id]'); if (r) { buzz(); openDetail(byId(r.dataset.id)); }
 });
 $('list').addEventListener('keydown', e => { if (e.key !== 'Enter') return; const r = e.target.closest('.row'); if (r) openDetail(byId(r.dataset.id)); });
 
-/* ---------- detail ---------- */
+/* Swipe left/right on the list to change tab (phones) */
+(function () {
+  let sx = 0, sy = 0, tracking = false;
+  const el = $('list');
+  el.addEventListener('touchstart', e => { if (view === 'table' || e.touches.length !== 1) { tracking = false; return; } tracking = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchend', e => {
+    if (!tracking) return; tracking = false;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 80 || Math.abs(dy) > 50) return;
+    const order = TABS.map(x => x[0]), i = order.indexOf(view);
+    const n = dx < 0 ? Math.min(order.length - 1, i + 1) : Math.max(0, i - 1);
+    if (n !== i) setView(order[n]);
+  }, { passive: true });
+})();
+
+/* ================= Detail ================= */
 function openDetail(m) {
   if (!m) return;
   const x = enrich(m); detailId = m.id;
-  $('dAge').innerHTML = ageLabel(x.ageY) + '<small>umur ' + year + '</small>';
+  $('dAge').innerHTML = '<span id="dAgeN">' + (x.ageY < 0 ? '-' : 0) + '</span><small>' + t('ageIn', { y: year }) + '</small>';
+  if (x.ageY >= 0) countUp($('dAgeN'), x.ageY);
   $('dName').textContent = m.name;
-  $('dDob').textContent = 'Lahir ' + x.p.d + ' ' + MONTHS[x.p.m - 1] + ' ' + x.p.y;
+  $('dDob').textContent = x.p.d + ' ' + MN()[x.p.m - 1] + ' ' + x.p.y;
   $('dKv').innerHTML =
-    '<div>Umur sekarang<b>' + esc(exactAge(x.p)) + '</b></div>' +
-    '<div>Hari jadi seterusnya<b>' + x.next.getDate() + ' ' + MONTHS[x.next.getMonth()] + ' ' + x.next.getFullYear() + '</b></div>' +
-    '<div>Berapa lama lagi<b>' + whenText(x.days) + '</b></div>' +
-    '<div>Akan genap<b>' + x.turning + ' tahun</b></div>';
+    '<div>' + t('ageNow') + '<b>' + esc(exactAge(x.p)) + '</b></div>' +
+    '<div>' + t('nextOn') + '<b>' + x.next.getDate() + ' ' + MN()[x.next.getMonth()] + ' ' + x.next.getFullYear() + '</b></div>' +
+    '<div>' + t('timeLeft') + '<b>' + whenText(x.days) + '</b></div>' +
+    '<div>' + t('willBe') + '<b>' + x.turning + ' ' + t('years') + (isMilestone(x.turning) ? ' 🎉' : '') + '</b></div>';
   $('dEdit').hidden = user.role !== 'admin';
   $('detDlg').showModal();
 }
 $('dEdit').addEventListener('click', () => { $('detDlg').close(); openMember(byId(detailId)); });
+$('dWish').addEventListener('click', () => { const m = byId(detailId); if (m) sendWish(shortName(m.name), enrich(m).turning); });
 
-/* ---------- add / edit / delete member (admin) ---------- */
+/* ================= Add / edit / delete member ================= */
 function openMember(m) {
   editingId = m ? m.id : null;
-  $('memTitle').textContent = m ? 'Ubah ahli' : 'Tambah ahli';
+  $('memTitle').textContent = t(m ? 'editMember' : 'addMember');
   $('fName').value = m ? m.name : ''; $('fDob').value = m ? m.dob : '';
   $('delBtn').hidden = !m; $('memErr').textContent = '';
   $('memDlg').showModal(); $('fName').focus();
 }
-$('addBtn').addEventListener('click', () => openMember(null));
+$('addBtn').addEventListener('click', () => { buzz(); openMember(null); });
 $('saveBtn').addEventListener('click', async () => {
   const name = $('fName').value.trim(), dob = $('fDob').value;
-  if (!name || !dob) { $('memErr').textContent = 'Isi nama dan tarikh lahir.'; return; }
+  if (!name || !dob) { $('memErr').textContent = t('fillBoth'); return; }
   $('saveBtn').disabled = true;
   try {
     if (editingId) await updateDoc(doc(db, 'members', editingId), { name, dob });
     else await addDoc(collection(db, 'members'), { name, dob });
-    $('memDlg').close(); toast('Disimpan');
+    $('memDlg').close(); toast(t('saved')); buzz(20);
   } catch (e) { $('memErr').textContent = errMsg(e); }
   $('saveBtn').disabled = false;
 });
 $('delBtn').addEventListener('click', async () => {
-  if (!confirm('Padam ahli ini?')) return;
-  try { await deleteDoc(doc(db, 'members', editingId)); $('memDlg').close(); toast('Dipadam'); }
+  if (!confirm(t('confirmDelMember'))) return;
+  try { await deleteDoc(doc(db, 'members', editingId)); $('memDlg').close(); toast(t('deleted')); }
   catch (e) { $('memErr').textContent = errMsg(e); }
 });
 $('seedBtn').addEventListener('click', async () => {
@@ -550,44 +985,92 @@ $('seedBtn').addEventListener('click', async () => {
   try {
     const batch = writeBatch(db);
     SEED.forEach((s, i) => batch.set(doc(db, 'members', 'm' + String(i + 1).padStart(2, '0')), { name: s[0], dob: s[1] }));
-    await batch.commit(); toast('44 ahli dimuatkan');
+    await batch.commit(); toast(t('seeded'));
   } catch (e) { toast(errMsg(e)); }
   $('seedBtn').disabled = false;
 });
 
-/* ---------- access management (admin) ---------- */
+/* ================= Menu / install ================= */
+$('menuBtn').addEventListener('click', () => { buzz(); $('menuDlg').showModal(); });
+$('mAccess').addEventListener('click', () => { $('menuDlg').close(); $('accErr').textContent = ''; paintAccess(); $('accDlg').showModal(); });
+
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+function updateInstallRow() { $('mInstall').hidden = isStandalone() || !(deferredInstall || isIOS()); }
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; updateInstallRow(); });
+window.addEventListener('appinstalled', () => { deferredInstall = null; updateInstallRow(); });
+$('mInstall').addEventListener('click', async () => {
+  $('menuDlg').close();
+  if (deferredInstall) { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; updateInstallRow(); }
+  else if (isIOS()) $('iosDlg').showModal();
+});
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+/* ================= Access management ================= */
 function paintAccess() {
-  const order = { pending: 0, approved: 1, blocked: 2 };
-  const list = accessList.slice().sort((a, b) => order[a.status] - order[b.status] || a.email.localeCompare(b.email));
-  const owner = '<div class="arow"><div class="em">' + esc(OWNER_EMAIL.toLowerCase()) + '<small>Pemilik (sentiasa admin)</small></div></div>';
-  $('accList').innerHTML = owner + list.filter(x => x.email !== OWNER_EMAIL.toLowerCase()).map(x => {
-    const e = esc(x.email), sel = (v, cur) => v === cur ? ' selected' : '';
-    return '<div class="arow' + (x.status === 'pending' ? ' pending' : '') + '"><div class="em">' + e + '<small>' + esc(x.name || '-') + '</small></div>' +
-      '<select data-a="status" data-e="' + e + '"><option value="approved"' + sel('approved', x.status) + '>Lulus</option><option value="pending"' + sel('pending', x.status) + '>Pending</option><option value="blocked"' + sel('blocked', x.status) + '>Sekat</option></select>' +
-      '<select data-a="role" data-e="' + e + '"><option value="viewer"' + sel('viewer', x.role) + '>Viewer</option><option value="admin"' + sel('admin', x.role) + '>Admin</option></select>' +
-      '<button class="btn danger sm" data-del="' + e + '">Padam</button></div>';
-  }).join('');
+  const order = { pending: 0, approved: 1, blocked: 2 }, ownerL = OWNER_EMAIL.toLowerCase();
+  const list = accessList.filter(x => x.email !== ownerL).sort((a, b) => order[a.status] - order[b.status] || (a.name || a.email).localeCompare(b.name || b.email));
+  const sel = (v, cur) => v === cur ? ' selected' : '';
+  $('accList').innerHTML = '<div class="arow"><div class="em">' + esc(ownerL) + '<small>' + t('ownerLine') + '</small></div></div>' +
+    list.map(x => {
+      const e = esc(x.email);
+      return '<div class="arow' + (x.status === 'pending' ? ' pending' : '') + '"><div class="em">' + esc(x.name || x.email) + (x.status === 'pending' ? '<span class="newtag">' + t('newTag') + '</span>' : '') +
+        '<small>' + e + (x.note ? ' &middot; ' + esc(x.note) : '') + '</small></div>' +
+        '<select data-a="status" data-e="' + e + '" aria-label="' + t('statusLbl') + '"><option value="approved"' + sel('approved', x.status) + '>' + t('stApproved') + '</option><option value="pending"' + sel('pending', x.status) + '>' + t('stPending') + '</option><option value="blocked"' + sel('blocked', x.status) + '>' + t('stBlocked') + '</option></select>' +
+        '<select data-a="role" data-e="' + e + '" aria-label="' + t('roleLbl') + '"><option value="viewer"' + sel('viewer', x.role) + '>' + t('roleViewer') + '</option><option value="admin"' + sel('admin', x.role) + '>' + t('roleAdmin') + '</option></select>' +
+        '<button class="btn ghost sm" data-uedit="' + e + '">' + t('edit') + '</button>' +
+        '<button class="btn danger sm" data-del="' + e + '">' + t('delete') + '</button></div>';
+    }).join('');
 }
-$('accBtn').addEventListener('click', () => { $('accErr').textContent = ''; paintAccess(); $('accDlg').showModal(); });
 $('accList').addEventListener('change', async e => {
   const s = e.target.closest('select'); if (!s) return;
-  try { await updateDoc(doc(db, 'users', s.dataset.e), { [s.dataset.a]: s.value }); toast('Dikemas kini'); }
+  try { await updateDoc(doc(db, 'users', s.dataset.e), { [s.dataset.a]: s.value }); toast(t('updated')); }
   catch (er) { $('accErr').textContent = errMsg(er); }
 });
 $('accList').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-uedit]');
+  if (ed) { openUser(ed.dataset.uedit); return; }
   const b = e.target.closest('[data-del]'); if (!b) return;
-  if (!confirm('Padam akses untuk ' + b.dataset.del + '?')) return;
-  try { await deleteDoc(doc(db, 'users', b.dataset.del)); toast('Dipadam'); }
+  if (!confirm(t('confirmDelUser', { email: b.dataset.del }))) return;
+  try { await deleteDoc(doc(db, 'users', b.dataset.del)); toast(t('deleted')); }
   catch (er) { $('accErr').textContent = errMsg(er); }
 });
-$('nAdd').addEventListener('click', async () => {
-  const email = $('nEmail').value.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('accErr').textContent = 'Emel tidak sah.'; return; }
+$('aAdd').addEventListener('click', async () => {
+  const email = $('aEmail').value.trim().toLowerCase(), name = $('aName').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('accErr').textContent = t('badEmail'); return; }
+  if (!name) { $('accErr').textContent = t('nameNeeded'); return; }
   try {
-    await setDoc(doc(db, 'users', email), { name: $('nName').value.trim(), status: 'approved', role: $('nRole').value, requested: serverTimestamp() });
-    $('nEmail').value = ''; $('nName').value = ''; $('accErr').textContent = ''; toast('Akses diberi');
+    await setDoc(doc(db, 'users', email), { name, note: '', status: 'approved', role: $('aRole').value, requested: serverTimestamp() });
+    $('aEmail').value = ''; $('aName').value = ''; $('accErr').textContent = ''; toast(t('accessGiven')); buzz(20);
   } catch (er) { $('accErr').textContent = errMsg(er); }
 });
+
+/* Edit one user's details */
+function openUser(email) {
+  const x = accessList.find(a => a.email === email); if (!x) return;
+  editingUser = email;
+  $('uEmail').value = email; $('uName').value = x.name || ''; $('uNote').value = x.note || '';
+  $('uStatus').value = x.status; $('uRole').value = x.role; $('uErr').textContent = '';
+  $('uDlg').showModal();
+}
+$('uSave').addEventListener('click', async () => {
+  const name = $('uName').value.trim();
+  if (!name) { $('uErr').textContent = t('nameNeeded'); return; }
+  $('uSave').disabled = true;
+  try {
+    await updateDoc(doc(db, 'users', editingUser), { name, note: $('uNote').value.trim(), status: $('uStatus').value, role: $('uRole').value });
+    $('uDlg').close(); toast(t('updated')); buzz(20);
+  } catch (er) { $('uErr').textContent = errMsg(er); }
+  $('uSave').disabled = false;
+});
+$('uDel').addEventListener('click', async () => {
+  if (!confirm(t('confirmDelUser', { email: editingUser }))) return;
+  try { await deleteDoc(doc(db, 'users', editingUser)); $('uDlg').close(); toast(t('deleted')); }
+  catch (er) { $('uErr').textContent = errMsg(er); }
+});
+
+/* ================= Boot ================= */
+applyI18n(); applyTheme();
 </script>
 </body>
 </html>
