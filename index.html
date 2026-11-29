@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZAJ's Family Birthdays</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a2a66; --blue: #1d5fe0; --blue-d: #1647b0; --sky: #e6efff; --sky2: #cfe0ff;
+    --ink: #0f2142; --muted: #5d6f93; --paper: #f1f6ff; --line: #d9e4fa; --danger: #d23a3a;
+    --display: 'Bricolage Grotesque', 'Segoe UI', sans-serif;
+    --body: 'Source Sans 3', 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45; }
+  h1, h2, h3 { font-family: var(--display); margin: 0; }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid #7aa7ff; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 16px 16px 90px; }
+
+  .btn { border: 0; background: var(--blue); color: #fff; padding: 10px 16px; border-radius: 12px; font-weight: 700; transition: background .15s, transform .1s; }
+  .btn:hover { background: var(--blue-d); }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn.ghost { background: #fff; color: var(--blue-d); border: 1px solid var(--line); }
+  .btn.ghost:hover { background: var(--sky); }
+  .btn.danger { background: var(--danger); }
+  .btn.sm { padding: 6px 12px; font-size: 14px; border-radius: 10px; }
+  input[type=text], input[type=email], input[type=date], input[type=number], input[type=search], select {
+    font: inherit; color: var(--ink); width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff;
+  }
+  label { display: block; font-weight: 700; font-size: 14px; margin: 12px 0 4px; }
+  .err { color: var(--danger); font-size: 14px; min-height: 1.3em; margin-top: 8px; }
+  .msg { background: var(--sky); border-radius: 12px; padding: 12px 14px; margin-top: 12px; font-size: 15px; }
+
+  /* Gate screens */
+  .gate { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: var(--navy); }
+  .gcard { background: #fff; border-radius: 22px; padding: 28px 26px; width: min(430px, 100%); }
+  .gcard h1 { font-size: 28px; color: var(--navy); }
+  .gcard p { color: var(--muted); margin: 6px 0 0; }
+  .gcard .btn { width: 100%; margin-top: 18px; padding: 12px; }
+  .gbtn { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .gbtn svg { width: 20px; height: 20px; }
+
+  .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .top h1 { font-size: 22px; color: var(--navy); margin-right: auto; }
+  .chip { background: var(--sky); color: var(--navy); border-radius: 99px; padding: 5px 12px; font-size: 14px; font-weight: 600; }
+  .dot { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 99px; background: var(--danger); color: #fff; font-size: 12px; text-align: center; margin-left: 4px; }
+
+  .hero { background: var(--blue); color: #fff; border-radius: 22px; padding: 26px 24px 22px; position: relative; overflow: hidden; }
+  .hero .t { font-weight: 600; opacity: .85; }
+  .hero .who { font-family: var(--display); font-weight: 800; font-size: clamp(26px, 6vw, 40px); line-height: 1.1; margin: 8px 0 6px; max-width: 16em; }
+  .hero .w { font-size: 18px; font-weight: 600; }
+  .hero .big { position: absolute; right: 16px; top: 6px; font-family: var(--display); font-weight: 800; font-size: clamp(90px, 24vw, 170px); line-height: 1; opacity: .18; pointer-events: none; }
+  .hero .oth { margin-top: 12px; font-size: 14px; background: rgba(255,255,255,.16); display: inline-block; padding: 6px 12px; border-radius: 10px; }
+
+  .yearbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-top: 14px; }
+  .yearbar .lbl { font-weight: 700; margin-right: auto; }
+  .yearbar .lbl small { display: block; color: var(--muted); font-weight: 400; }
+  .stepper { display: flex; align-items: center; gap: 6px; }
+  .stepper button { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--sky); color: var(--navy); font-size: 20px; font-weight: 700; }
+  .stepper button:hover { background: var(--sky2); }
+  .stepper input { width: 96px; text-align: center; font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--blue-d); padding: 6px; }
+  .quick { display: flex; gap: 6px; flex-wrap: wrap; }
+  .quick button { border: 1px solid var(--line); background: #fff; color: var(--blue-d); border-radius: 99px; padding: 4px 11px; font-size: 14px; font-weight: 600; }
+  .quick button:hover { background: var(--sky); }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 8px; align-items: center; }
+  .tabs { display: flex; background: var(--sky2); border-radius: 12px; padding: 4px; gap: 2px; }
+  .tab { border: 0; background: transparent; padding: 8px 14px; border-radius: 9px; font-weight: 700; color: var(--blue-d); }
+  .tab[aria-selected="true"] { background: var(--blue); color: #fff; }
+  .search { flex: 1 1 170px; min-width: 150px; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 8px; }
+  .mchip { flex: none; border: 1px solid var(--line); background: #fff; color: var(--navy); border-radius: 99px; padding: 5px 12px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .mchip i { width: 10px; height: 10px; border-radius: 3px; background: var(--c, #9bb7ee); }
+  .mchip[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .stats { color: var(--muted); font-size: 14px; margin: 2px 2px 8px; }
+  .stats b { color: var(--ink); }
+
+  .month { margin-top: 18px; }
+  .month h2 { font-size: 19px; color: var(--navy); display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .sw { width: 14px; height: 14px; border-radius: 4px; background: var(--c); }
+  .row { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; background: #fff; border: 1px solid var(--line); border-left: 6px solid var(--c); border-radius: 14px; padding: 10px 14px; margin-bottom: 8px; cursor: pointer; transition: transform .12s, box-shadow .12s; }
+  .row:hover { transform: translateX(3px); box-shadow: 0 4px 14px rgba(29,95,224,.14); }
+  .row.today { background: var(--sky); }
+  .dy { font-family: var(--display); font-weight: 800; font-size: 25px; text-align: center; line-height: 1; color: var(--navy); }
+  .dy small { display: block; font-family: var(--body); font-weight: 600; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .nm { font-weight: 700; }
+  .sb { color: var(--muted); font-size: 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
+  .tg { background: var(--sky2); color: var(--navy); font-weight: 700; font-size: 12.5px; padding: 2px 9px; border-radius: 99px; }
+  .tg.hot { background: var(--blue); color: #fff; }
+  .age { text-align: center; min-width: 62px; }
+  .age b { display: block; font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; color: var(--blue-d); }
+  .age span { font-size: 12px; color: var(--muted); }
+  .pen { border: 0; background: var(--sky); color: var(--blue-d); border-radius: 8px; padding: 2px 8px; font-size: 13px; font-weight: 700; }
+  .empty { padding: 30px; text-align: center; color: var(--muted); }
+
+  .tw { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; }
+  th { background: var(--navy); color: #fff; text-align: left; padding: 10px 12px; font-size: 14px; cursor: pointer; user-select: none; white-space: nowrap; }
+  th:hover { background: var(--blue-d); }
+  td { padding: 9px 12px; border-top: 1px solid var(--line); font-size: 15px; background: color-mix(in srgb, var(--c) 30%, #fff); }
+  tr.clk { cursor: pointer; }
+  td.num { text-align: center; font-weight: 700; }
+
+  dialog { border: 0; border-radius: 20px; padding: 22px; width: min(480px, 94vw); box-shadow: 0 24px 70px rgba(10,42,102,.4); color: var(--ink); }
+  dialog::backdrop { background: rgba(10,42,102,.5); }
+  dialog.wide { width: min(640px, 96vw); }
+  .acts { display: flex; gap: 8px; margin-top: 18px; justify-content: flex-end; flex-wrap: wrap; }
+  .dhead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .bigage { background: var(--blue); color: #fff; border-radius: 16px; padding: 10px 16px; text-align: center; font-family: var(--display); font-weight: 800; font-size: 38px; line-height: 1; }
+  .bigage small { display: block; font-family: var(--body); font-weight: 600; font-size: 12px; opacity: .85; margin-top: 4px; }
+  .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .kv div { background: var(--sky); border-radius: 12px; padding: 8px 12px; font-size: 14px; }
+  .kv b { display: block; font-size: 16px; color: var(--navy); }
+  .arow { display: grid; grid-template-columns: 1fr 110px 90px auto; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .arow .em { font-weight: 700; word-break: break-all; }
+  .arow .em small { display: block; color: var(--muted); font-weight: 400; }
+  .arow select { padding: 6px 8px; }
+  .pending { background: #fff6dc; border-radius: 12px; }
+  @media (max-width: 560px) { .arow { grid-template-columns: 1fr 1fr; } .arow .em { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .row { grid-template-columns: 46px 1fr; } .row .age { grid-column: 2; justify-self: start; display: flex; gap: 6px; align-items: baseline; } .age b { font-size: 24px; } }
+
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 99px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 99; }
+  .toast.show { opacity: 1; }
+  .loading { text-align: center; padding: 40px 0; color: var(--muted); }
+  .cf { position: fixed; top: -20px; width: 9px; height: 15px; z-index: 60; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(105vh) rotate(720deg); opacity: .9; } }
+  @media (prefers-reduced-motion: reduce) { .cf { display: none; } .row, .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<!-- Setup warning (shown only if firebaseConfig is not filled in) -->
+<div class="gate" id="setup" hidden>
+  <div class="gcard"><h1>Belum disediakan</h1>
+    <p>Buka <b>index.html</b> dan isi <b>firebaseConfig</b> serta <b>OWNER_EMAIL</b> di bahagian atas skrip. Lihat README.md.</p></div>
+</div>
+
+<!-- Sign in -->
+<div class="gate" id="login" hidden>
+  <div class="gcard">
+    <h1>ZAJ's Family Birthdays</h1>
+    <p>Log masuk dengan akaun Google anda. Akses perlu diluluskan oleh pemilik.</p>
+    <button class="btn gbtn" id="gBtn">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      Log masuk dengan Google
+    </button>
+    <div class="err" id="lErr"></div>
+  </div>
+</div>
+
+<!-- Waiting / blocked -->
+<div class="gate" id="wait" hidden>
+  <div class="gcard">
+    <h1 id="wTitle">Menunggu kelulusan</h1>
+    <div class="msg" id="wMsg"></div>
+    <button class="btn ghost" id="wOut">Log keluar</button>
+  </div>
+</div>
+
+<!-- App -->
+<div class="wrap" id="app" hidden>
+  <div class="top">
+    <h1>ZAJ's Family Birthdays</h1>
+    <span class="chip" id="who"></span>
+    <button class="btn ghost sm" id="accBtn" hidden>Akses <span class="dot" id="pendDot" hidden>0</span></button>
+    <button class="btn ghost sm" id="outBtn">Keluar</button>
+  </div>
+
+  <div id="hero" class="hero"><div class="loading" style="color:#fff">Memuatkan...</div></div>
+
+  <div class="yearbar">
+    <div class="lbl">Lihat umur pada tahun<small id="yearHint"></small></div>
+    <div class="stepper">
+      <button id="yPrev" aria-label="Tahun sebelum">&lsaquo;</button>
+      <input id="yIn" type="number" min="1900" max="2300" aria-label="Tahun">
+      <button id="yNext" aria-label="Tahun seterusnya">&rsaquo;</button>
+    </div>
+    <div class="quick" id="yQuick"></div>
+  </div>
+
+  <div class="bar">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-v="upcoming" aria-selected="true">Akan datang</button>
+      <button class="tab" role="tab" data-v="month" aria-selected="false">Ikut bulan</button>
+      <button class="tab" role="tab" data-v="table" aria-selected="false">Jadual</button>
+    </div>
+    <input class="search" id="q" type="search" placeholder="Cari nama..." aria-label="Cari nama">
+    <button class="btn" id="addBtn" hidden>+ Tambah ahli</button>
+  </div>
+
+  <div class="chips" id="chips"></div>
+  <div class="stats" id="stats"></div>
+  <div id="seed" hidden>
+    <div class="msg">Senarai ahli masih kosong. <button class="btn sm" id="seedBtn">Muat 44 ahli asal</button></div>
+  </div>
+  <div id="list"></div>
+</div>
+
+<dialog id="detDlg">
+  <div class="dhead">
+    <div class="bigage" id="dAge"></div>
+    <div><h3 id="dName" style="font-size:21px"></h3><div id="dDob" style="color:var(--muted)"></div></div>
+  </div>
+  <div class="kv" id="dKv"></div>
+  <div class="acts">
+    <button class="btn ghost" data-close>Tutup</button>
+    <button class="btn" id="dEdit" hidden>Ubah</button>
+  </div>
+</dialog>
+
+<dialog id="memDlg">
+  <h3 id="memTitle">Tambah ahli</h3>
+  <label for="fName">Nama penuh</label>
+  <input id="fName" type="text">
+  <label for="fDob">Tarikh lahir</label>
+  <input id="fDob" type="date">
+  <div class="err" id="memErr"></div>
+  <div class="acts">
+    <button class="btn danger" id="delBtn">Padam</button>
+    <button class="btn ghost" data-close>Batal</button>
+    <button class="btn" id="saveBtn">Simpan</button>
+  </div>
+</dialog>
+
+<dialog id="accDlg" class="wide">
+  <h3>Siapa boleh melihat</h3>
+  <div style="color:var(--muted);font-size:14px;margin-top:4px">Orang yang log masuk dengan Google buat kali pertama muncul sebagai "Pending". Lulus untuk membenarkan mereka.</div>
+  <div id="accList" style="margin-top:10px"></div>
+  <h3 style="font-size:17px;margin-top:18px">Tambah orang</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
+    <input id="nEmail" type="email" placeholder="Emel Google">
+    <input id="nName" type="text" placeholder="Nama">
+  </div>
+  <div style="display:flex;gap:8px;margin-top:8px">
+    <select id="nRole" style="max-width:150px"><option value="viewer">Viewer</option><option value="admin">Admin</option></select>
+    <button class="btn" id="nAdd">Lulus &amp; tambah</button>
+  </div>
+  <div class="err" id="accErr"></div>
+  <div class="acts"><button class="btn ghost" data-close>Tutup</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/* ====== FILL THESE IN (see README.md) ====== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCPtN-vCXWNdMHjJNpQN5MK8q_E5mYNLoA",
+  authDomain: "zaj-birthday.firebaseapp.com",
+  projectId: "zaj-birthday",
+  storageBucket: "zaj-birthday.firebasestorage.app",
+  messagingSenderId: "138290666",
+  appId: "1:138290666:web:5aef7ed8fdd8f52304fe93"
+};
+const OWNER_EMAIL = "your.email@gmail.com";   // must match the email in firestore.rules
+/* =========================================== */
+
+const SEED = [
+  ['Mohamad Zamir Bin Zaini','1999-02-05'],['Zakiah Binti Zaini','1984-02-25'],['Muhammad Ammar Arrashid Bin Mohd Zamri','2016-02-29'],
+  ['Mohammad Shazerul Syaziq Bin Sharoneey','2006-03-06'],['Bahyah Binti Zaini','1985-03-16'],['Zaimah Binti Abdullah','1960-03-23'],
+  ['Fathul Hakeem Bin Abdullah Awang','1976-03-23'],['Muhammad Amiir Hafizan Bin Fathul Hakeem','2023-03-24'],['Nur Nafeesa Zahrah Binti Nasrul Nazri','2021-04-09'],
+  ['Khairul Hafiz Bin Norhairol Affandy','2009-05-13'],['Hamizah Amiira Binti Fathul Hakeem','2008-05-15'],['Norhairol Affandy Bin Norsabah','1981-05-22'],
+  ['Nasrul Nazri Bin Mahadi','1997-05-28'],['Muhammad Firas Shazwan Bin Adey Shariduan','2009-06-04'],['Aisyah Nur Humaira Binti Mohamad Zamri','2024-06-05'],
+  ['Nur Nafees Zaydan Bin Nasrul Nazri','2023-06-11'],['Muhammad Amiir Haziq Bin Fathul Hakeem','2013-06-21'],['Mohamad Zamri Bin Zaini','1982-06-26'],
+  ['Nurfarizah Shazwani Binti Adey Shariduan','2011-06-27'],['Mohamad Zulfa Bin Zaini','1990-07-03'],['Khairul Eijaz Fadhly Bin Norhairol Affandy','2019-07-07'],
+  ['Dk Noorajeerah Binti Pg Tuah','1989-07-14'],['Muhammad Al Amin Bin Mohd Zamri','2007-07-23'],['Nur Fathiah Atikah Sofia Bin Norhairol Affandy','2017-07-30'],
+  ['Nurfarsha Shazwani Binti Adey Shariduan','2019-07-30'],['Hazirah Amiira Zulaikha Afeeya Binti Fathul Hakeem','2018-08-13'],['Khairul Ariq Zafran Bin Norhairol Affandy','2024-08-13'],
+  ['Muhamad Zakwan Bin Zaini','1996-08-18'],['Zamriah Binti Zaini','1995-08-20'],['Khairul Zaiyani Bin Norhairol Affandy','2011-09-07'],
+  ['Dewi Suria Binti Mohd Unus','1984-09-09'],['Fairuz Binti Zaini','1987-09-14'],['Zakhirah Binti Zaini','1997-09-14'],
+  ['Aneesa Nur Zahraa Binti Mohd Zamri','2014-09-22'],['Muhammad Fikri Shazwan Bin Adey Shariduan','2021-10-07'],['Adey Shariduan Bin Hj Johari','1982-10-11'],
+  ['Hafizah Amiira Binti Fathul Hakeem','2006-10-19'],['Haziqah Amiira Binti Abdullah Fathul Hakeem','2004-11-12'],['NurFalisha Shazwani Binti Adey Shariduan','2022-11-18'],
+  ['NurFarisha Shazwani Binti Adey Shariduan','2022-11-18'],['Khairul Ikhwan Bin Norhairol Affandy','2006-11-26'],['Zaini Bin Ahmad Jalani','1961-11-28'],
+  ['Muhammad Fauzi Shazwan Bin Adey Shariduan','2006-12-05'],['Muhammad Asyraaf Aiman Bin Mohd Zamri','2009-12-17']
+];
+
+const $ = id => document.getElementById(id);
+const MONTHS = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const SHORT = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+const COLORS = ['', '#9bb7ee','#c9a0f5','#f9e4a8','#f3c9f3','#ee8c8c','#b5e0b5','#7cc4f5','#f2bd3c','#ee77ee','#ccf59a','#9fd0d9','#fbf86a'];
+const NOW = new Date(); NOW.setHours(0,0,0,0);
+const THIS_YEAR = NOW.getFullYear();
+
+if (firebaseConfig.apiKey.startsWith('PASTE')) { $('setup').hidden = false; throw new Error('Fill in firebaseConfig'); }
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let user = null, members = [], accessList = [];
+let view = 'upcoming', year = THIS_YEAR, monthFilter = 0, editingId = null, detailId = null, sortKey = 'month', sortDir = 1;
+let unsubMe = null, unsubMembers = null, unsubUsers = null;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); };
+const errMsg = e => (e && e.code === 'permission-denied') ? 'Anda tiada kebenaran untuk tindakan ini.' : (e && e.message) || String(e);
+
+/* ---------- screens ---------- */
+function screen(name) { ['setup','login','wait','app'].forEach(s => $(s).hidden = s !== name); }
+function unsubAll() { [unsubMe, unsubMembers, unsubUsers].forEach(f => f && f()); unsubMe = unsubMembers = unsubUsers = null; }
+
+/* ---------- date maths ---------- */
+const parse = dob => { const p = dob.split('-').map(Number); return { y: p[0], m: p[1], d: p[2] }; };
+function occ(p, y) { let d = new Date(y, p.m - 1, p.d); if (p.m === 2 && p.d === 29 && d.getMonth() !== 1) d = new Date(y, 1, 28); return d; }
+function enrich(m) {
+  const p = parse(m.dob);
+  let next = occ(p, THIS_YEAR); if (next < NOW) next = occ(p, THIS_YEAR + 1);
+  const days = Math.round((next - NOW) / 86400000);
+  return { id: m.id, name: m.name, dob: m.dob, p, next, days, turning: next.getFullYear() - p.y, ageY: year - p.y };
+}
+const ageLabel = a => a < 0 ? '-' : String(a);
+const ageSub = a => a < 0 ? 'belum lahir' : a === 0 ? 'baru lahir' : 'tahun';
+const whenText = d => d === 0 ? 'Hari ini!' : d === 1 ? 'Esok' : d + ' hari lagi';
+function exactAge(p) {
+  let y = THIS_YEAR - p.y, mo = NOW.getMonth() + 1 - p.m; const d = NOW.getDate() - p.d;
+  if (d < 0) mo--; if (mo < 0) { y--; mo += 12; }
+  return y < 0 ? 'Belum lahir' : y + ' tahun ' + mo + ' bulan';
+}
+
+/* ---------- auth flow ---------- */
+$('gBtn').addEventListener('click', async () => {
+  $('lErr').textContent = '';
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { $('lErr').textContent = errMsg(e); }
+});
+$('wOut').addEventListener('click', () => signOut(auth));
+$('outBtn').addEventListener('click', () => signOut(auth));
+
+onAuthStateChanged(auth, async u => {
+  unsubAll(); user = null;
+  if (!u) { screen('login'); return; }
+  const email = u.email.toLowerCase();
+
+  if (email === OWNER_EMAIL.toLowerCase()) {
+    user = { email, name: u.displayName || 'Pemilik', role: 'admin' };
+    startApp(); return;
+  }
+  const ref = doc(db, 'users', email);
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) await setDoc(ref, { name: u.displayName || '', status: 'pending', role: 'viewer', requested: serverTimestamp() });
+  } catch (e) { $('lErr').textContent = errMsg(e); screen('login'); return; }
+
+  // Live: reacts instantly when the owner approves or changes the role
+  unsubMe = onSnapshot(ref, s => {
+    const d = s.data(); if (!d) return;
+    if (d.status === 'approved') {
+      user = { email, name: d.name || u.displayName || email, role: d.role };
+      startApp();
+    } else {
+      if (unsubMembers) { unsubMembers(); unsubMembers = null; }
+      $('wTitle').textContent = d.status === 'blocked' ? 'Akses disekat' : 'Menunggu kelulusan';
+      $('wMsg').innerHTML = d.status === 'blocked'
+        ? 'Akses untuk <b>' + esc(email) + '</b> telah disekat. Hubungi pemilik.'
+        : 'Permintaan akses untuk <b>' + esc(email) + '</b> telah dihantar. Minta pemilik meluluskan; halaman ini akan dibuka sendiri selepas diluluskan.';
+      screen('wait');
+    }
+  }, e => { $('lErr').textContent = errMsg(e); screen('login'); });
+});
+
+function startApp() {
+  const admin = user.role === 'admin';
+  screen('app');
+  $('who').textContent = (user.name || user.email) + (admin ? ' (admin)' : '');
+  $('addBtn').hidden = !admin; $('accBtn').hidden = !admin;
+  buildYearBar();
+  if (unsubMembers) unsubMembers();
+  unsubMembers = onSnapshot(collection(db, 'members'), snap => {
+    members = snap.docs.map(d => ({ id: d.id, name: d.data().name, dob: d.data().dob }));
+    render();
+  }, e => { $('hero').innerHTML = '<div class="loading" style="color:#fff">Gagal memuatkan: ' + esc(errMsg(e)) + '</div>'; });
+  if (unsubUsers) { unsubUsers(); unsubUsers = null; }
+  if (admin) {
+    unsubUsers = onSnapshot(collection(db, 'users'), snap => {
+      accessList = snap.docs.map(d => ({ email: d.id, ...d.data() }));
+      const pend = accessList.filter(x => x.status === 'pending').length;
+      $('pendDot').hidden = !pend; $('pendDot').textContent = pend;
+      if ($('accDlg').open) paintAccess();
+    });
+  }
+}
+
+/* ---------- year bar ---------- */
+function buildYearBar() {
+  $('yIn').value = year;
+  const q = $('yQuick'); q.innerHTML = '';
+  [['Tahun ini', THIS_YEAR], ['+1', THIS_YEAR + 1], ['+5', THIS_YEAR + 5], ['+10', THIS_YEAR + 10]].forEach(x => {
+    const b = document.createElement('button'); b.textContent = x[0] === 'Tahun ini' ? x[0] : x[1];
+    b.addEventListener('click', () => setYear(x[1])); q.appendChild(b);
+  });
+  $('yearHint').textContent = year === THIS_YEAR ? 'Tahun ini' : year > THIS_YEAR ? (year - THIS_YEAR) + ' tahun akan datang' : (THIS_YEAR - year) + ' tahun lepas';
+}
+function setYear(y) { y = parseInt(y, 10); if (isNaN(y)) return; year = Math.max(1900, Math.min(2300, y)); buildYearBar(); render(); }
+$('yPrev').addEventListener('click', () => setYear(year - 1));
+$('yNext').addEventListener('click', () => setYear(year + 1));
+$('yIn').addEventListener('change', () => setYear($('yIn').value));
+
+/* ---------- hero ---------- */
+let confettiDone = false;
+function renderHero(all) {
+  const hero = $('hero');
+  if (!all.length) { hero.innerHTML = '<div class="loading" style="color:#fff">Belum ada ahli.</div>'; return; }
+  const sorted = all.slice().sort((a, b) => a.days - b.days);
+  const f = sorted[0], same = sorted.filter(x => x.days === f.days);
+  let html = '<div class="t">' + (f.days === 0 ? 'Selamat hari jadi!' : 'Hari jadi seterusnya') + '</div>' +
+    '<div class="who">' + same.map(x => esc(x.name)).join(' &amp; ') + '</div>' +
+    '<div class="w">' + whenText(f.days) + ' &middot; ' + f.next.getDate() + ' ' + MONTHS[f.next.getMonth()] + ' ' + f.next.getFullYear() + ' &middot; ' + same.map(x => 'genap ' + x.turning + ' tahun').join(', ') + '</div>' +
+    '<div class="big">' + (f.days === 0 ? '&#127874;' : f.days) + '</div>';
+  const soon = sorted.filter(x => x.days > f.days && x.days <= 7);
+  if (soon.length) html += '<div class="oth">Minggu ini juga: ' + soon.map(x => esc(x.name.split(' ').slice(0, 2).join(' ')) + ' (' + x.next.getDate() + ' ' + SHORT[x.next.getMonth()] + ')').join(', ') + '</div>';
+  hero.innerHTML = html;
+  if (f.days === 0 && !confettiDone) { confettiDone = true; confetti(); }
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cols = ['#1d5fe0', '#7aa7ff', '#ffffff', '#0a2a66', '#ffd166'];
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('i'); s.className = 'cf';
+    s.style.left = Math.random() * 100 + 'vw'; s.style.background = cols[i % cols.length];
+    s.style.animationDuration = (2.5 + Math.random() * 2.5) + 's'; s.style.animationDelay = (Math.random() * 1.2) + 's';
+    document.body.appendChild(s); setTimeout(() => s.remove(), 7000);
+  }
+}
+
+/* ---------- list ---------- */
+function renderChips(all) {
+  let h = '<button class="mchip" data-m="0" aria-pressed="' + (monthFilter === 0) + '">Semua (' + all.length + ')</button>';
+  for (let m = 1; m <= 12; m++) {
+    const n = all.filter(x => x.p.m === m).length;
+    h += '<button class="mchip" style="--c:' + COLORS[m] + '" data-m="' + m + '" aria-pressed="' + (monthFilter === m) + '"><i></i>' + SHORT[m - 1] + ' ' + n + '</button>';
+  }
+  $('chips').innerHTML = h;
+}
+$('chips').addEventListener('click', e => { const b = e.target.closest('.mchip'); if (!b) return; monthFilter = Number(b.dataset.m); render(); });
+
+function rowHtml(x) {
+  const admin = user && user.role === 'admin';
+  return '<div class="row' + (x.days === 0 ? ' today' : '') + '" style="--c:' + COLORS[x.p.m] + '" tabindex="0" role="button" data-id="' + esc(x.id) + '">' +
+    '<div class="dy">' + x.p.d + '<small>' + SHORT[x.p.m - 1] + '</small></div>' +
+    '<div><div class="nm">' + esc(x.name) + '</div><div class="sb"><span class="tg' + (x.days <= 7 ? ' hot' : '') + '">' + whenText(x.days) + '</span><span>Lahir ' + x.p.y + '</span>' +
+    (admin ? '<button class="pen" data-edit="' + esc(x.id) + '">Ubah</button>' : '') + '</div></div>' +
+    '<div class="age"><b>' + ageLabel(x.ageY) + '</b><span>' + (x.ageY >= 1 ? 'umur ' + year : ageSub(x.ageY)) + '</span></div></div>';
+}
+function tableHtml(f) {
+  const rows = f.slice().sort((a, b) => {
+    let A, B;
+    if (sortKey === 'name') { A = a.name.toLowerCase(); B = b.name.toLowerCase(); }
+    else if (sortKey === 'age') { A = a.ageY; B = b.ageY; }
+    else if (sortKey === 'dob') { A = a.dob; B = b.dob; }
+    else { A = a.p.m * 100 + a.p.d; B = b.p.m * 100 + b.p.d; }
+    return (A < B ? -1 : A > B ? 1 : 0) * sortDir;
+  });
+  let h = '<div class="tw"><table><thead><tr><th data-s="month">Bil</th><th data-s="name">Nama</th><th data-s="dob">Tarikh lahir</th><th data-s="age">Umur ' + year + '</th><th data-s="month">Bulan</th></tr></thead><tbody>';
+  rows.forEach((x, i) => {
+    h += '<tr class="clk" data-id="' + esc(x.id) + '" style="--c:' + COLORS[x.p.m] + '"><td class="num">' + (i + 1) + '</td><td>' + esc(x.name) + '</td><td>' +
+      ('0' + x.p.d).slice(-2) + '.' + ('0' + x.p.m).slice(-2) + '.' + x.p.y + '</td><td class="num">' + ageLabel(x.ageY) + '</td><td>' + MONTHS[x.p.m - 1] + '</td></tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+function render() {
+  if (!user) return;
+  const all = members.map(enrich);
+  renderHero(all); renderChips(all);
+  $('seed').hidden = !(user.role === 'admin' && members.length === 0);
+  const q = $('q').value.trim().toLowerCase();
+  const f = all.filter(x => (!monthFilter || x.p.m === monthFilter) && (!q || x.name.toLowerCase().includes(q)));
+  const alive = f.filter(x => x.ageY >= 0);
+  const avg = alive.length ? Math.round(alive.reduce((s, x) => s + x.ageY, 0) / alive.length) : 0;
+  $('stats').innerHTML = 'Menunjukkan <b>' + f.length + '</b> daripada ' + all.length + ' ahli &middot; purata umur pada ' + year + ': <b>' + avg + '</b>' + (alive.length < f.length ? ' &middot; ' + (f.length - alive.length) + ' belum lahir' : '');
+  let html = '';
+  if (!f.length) html = all.length ? '<div class="empty">Tiada nama yang sepadan.</div>' : '';
+  else if (view === 'upcoming') html = f.slice().sort((a, b) => a.days - b.days).map(rowHtml).join('');
+  else if (view === 'table') html = tableHtml(f);
+  else for (let m = 1; m <= 12; m++) {
+    const g = f.filter(x => x.p.m === m).sort((a, b) => a.p.d - b.p.d);
+    if (g.length) html += '<section class="month"><h2><span class="sw" style="--c:' + COLORS[m] + '"></span>' + MONTHS[m - 1] + ' (' + g.length + ')</h2>' + g.map(rowHtml).join('') + '</section>';
+  }
+  $('list').innerHTML = html;
+}
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+  view = b.dataset.v;
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t === b ? 'true' : 'false'));
+  render();
+}));
+$('q').addEventListener('input', render);
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+
+const byId = id => members.find(m => m.id === id);
+$('list').addEventListener('click', e => {
+  const ed = e.target.closest('[data-edit]');
+  if (ed) { e.stopPropagation(); openMember(byId(ed.dataset.edit)); return; }
+  const th = e.target.closest('th[data-s]');
+  if (th) { if (sortKey === th.dataset.s) sortDir *= -1; else { sortKey = th.dataset.s; sortDir = 1; } render(); return; }
+  const r = e.target.closest('[data-id]'); if (r) openDetail(byId(r.dataset.id));
+});
+$('list').addEventListener('keydown', e => { if (e.key !== 'Enter') return; const r = e.target.closest('.row'); if (r) openDetail(byId(r.dataset.id)); });
+
+/* ---------- detail ---------- */
+function openDetail(m) {
+  if (!m) return;
+  const x = enrich(m); detailId = m.id;
+  $('dAge').innerHTML = ageLabel(x.ageY) + '<small>umur ' + year + '</small>';
+  $('dName').textContent = m.name;
+  $('dDob').textContent = 'Lahir ' + x.p.d + ' ' + MONTHS[x.p.m - 1] + ' ' + x.p.y;
+  $('dKv').innerHTML =
+    '<div>Umur sekarang<b>' + esc(exactAge(x.p)) + '</b></div>' +
+    '<div>Hari jadi seterusnya<b>' + x.next.getDate() + ' ' + MONTHS[x.next.getMonth()] + ' ' + x.next.getFullYear() + '</b></div>' +
+    '<div>Berapa lama lagi<b>' + whenText(x.days) + '</b></div>' +
+    '<div>Akan genap<b>' + x.turning + ' tahun</b></div>';
+  $('dEdit').hidden = user.role !== 'admin';
+  $('detDlg').showModal();
+}
+$('dEdit').addEventListener('click', () => { $('detDlg').close(); openMember(byId(detailId)); });
+
+/* ---------- add / edit / delete member (admin) ---------- */
+function openMember(m) {
+  editingId = m ? m.id : null;
+  $('memTitle').textContent = m ? 'Ubah ahli' : 'Tambah ahli';
+  $('fName').value = m ? m.name : ''; $('fDob').value = m ? m.dob : '';
+  $('delBtn').hidden = !m; $('memErr').textContent = '';
+  $('memDlg').showModal(); $('fName').focus();
+}
+$('addBtn').addEventListener('click', () => openMember(null));
+$('saveBtn').addEventListener('click', async () => {
+  const name = $('fName').value.trim(), dob = $('fDob').value;
+  if (!name || !dob) { $('memErr').textContent = 'Isi nama dan tarikh lahir.'; return; }
+  $('saveBtn').disabled = true;
+  try {
+    if (editingId) await updateDoc(doc(db, 'members', editingId), { name, dob });
+    else await addDoc(collection(db, 'members'), { name, dob });
+    $('memDlg').close(); toast('Disimpan');
+  } catch (e) { $('memErr').textContent = errMsg(e); }
+  $('saveBtn').disabled = false;
+});
+$('delBtn').addEventListener('click', async () => {
+  if (!confirm('Padam ahli ini?')) return;
+  try { await deleteDoc(doc(db, 'members', editingId)); $('memDlg').close(); toast('Dipadam'); }
+  catch (e) { $('memErr').textContent = errMsg(e); }
+});
+$('seedBtn').addEventListener('click', async () => {
+  $('seedBtn').disabled = true;
+  try {
+    const batch = writeBatch(db);
+    SEED.forEach((s, i) => batch.set(doc(db, 'members', 'm' + String(i + 1).padStart(2, '0')), { name: s[0], dob: s[1] }));
+    await batch.commit(); toast('44 ahli dimuatkan');
+  } catch (e) { toast(errMsg(e)); }
+  $('seedBtn').disabled = false;
+});
+
+/* ---------- access management (admin) ---------- */
+function paintAccess() {
+  const order = { pending: 0, approved: 1, blocked: 2 };
+  const list = accessList.slice().sort((a, b) => order[a.status] - order[b.status] || a.email.localeCompare(b.email));
+  const owner = '<div class="arow"><div class="em">' + esc(OWNER_EMAIL.toLowerCase()) + '<small>Pemilik (sentiasa admin)</small></div></div>';
+  $('accList').innerHTML = owner + list.filter(x => x.email !== OWNER_EMAIL.toLowerCase()).map(x => {
+    const e = esc(x.email), sel = (v, cur) => v === cur ? ' selected' : '';
+    return '<div class="arow' + (x.status === 'pending' ? ' pending' : '') + '"><div class="em">' + e + '<small>' + esc(x.name || '-') + '</small></div>' +
+      '<select data-a="status" data-e="' + e + '"><option value="approved"' + sel('approved', x.status) + '>Lulus</option><option value="pending"' + sel('pending', x.status) + '>Pending</option><option value="blocked"' + sel('blocked', x.status) + '>Sekat</option></select>' +
+      '<select data-a="role" data-e="' + e + '"><option value="viewer"' + sel('viewer', x.role) + '>Viewer</option><option value="admin"' + sel('admin', x.role) + '>Admin</option></select>' +
+      '<button class="btn danger sm" data-del="' + e + '">Padam</button></div>';
+  }).join('');
+}
+$('accBtn').addEventListener('click', () => { $('accErr').textContent = ''; paintAccess(); $('accDlg').showModal(); });
+$('accList').addEventListener('change', async e => {
+  const s = e.target.closest('select'); if (!s) return;
+  try { await updateDoc(doc(db, 'users', s.dataset.e), { [s.dataset.a]: s.value }); toast('Dikemas kini'); }
+  catch (er) { $('accErr').textContent = errMsg(er); }
+});
+$('accList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  if (!confirm('Padam akses untuk ' + b.dataset.del + '?')) return;
+  try { await deleteDoc(doc(db, 'users', b.dataset.del)); toast('Dipadam'); }
+  catch (er) { $('accErr').textContent = errMsg(er); }
+});
+$('nAdd').addEventListener('click', async () => {
+  const email = $('nEmail').value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('accErr').textContent = 'Emel tidak sah.'; return; }
+  try {
+    await setDoc(doc(db, 'users', email), { name: $('nName').value.trim(), status: 'approved', role: $('nRole').value, requested: serverTimestamp() });
+    $('nEmail').value = ''; $('nName').value = ''; $('accErr').textContent = ''; toast('Akses diberi');
+  } catch (er) { $('accErr').textContent = errMsg(er); }
+});
+</script>
+</body>
+</html>
