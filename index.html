@@ -172,6 +172,15 @@
   td { padding: 10px 12px; border-top: 1px solid var(--line); font-size: 15px; background: color-mix(in srgb, var(--c) 28%, var(--surface)); }
   tr.clk { cursor: pointer; }
   td.num { text-align: center; font-weight: 700; }
+  @media (max-width: 720px) {
+    table { min-width: 0; width: 100%; }
+    th { white-space: normal; padding: 8px 6px; font-size: 12.5px; line-height: 1.2; vertical-align: bottom; }
+    td { padding: 9px 6px; font-size: 14px; line-height: 1.3; }
+    th:first-child, td:first-child { width: 30px; padding-left: 8px; padding-right: 2px; }
+    td.dob { white-space: nowrap; font-size: 13px; }
+    td.num { width: 48px; }
+    .hide-sm { display: none; }
+  }
 
   /* ---- Bottom nav + FAB ---- */
   .bnav { position: fixed; left: 0; right: 0; bottom: 0; display: none; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); z-index: 40; }
@@ -876,10 +885,10 @@ function tableHtml(f) {
     else { A = a.p.m * 100 + a.p.d; B = b.p.m * 100 + b.p.d; }
     return (A < B ? -1 : A > B ? 1 : 0) * sortDir;
   });
-  let h = '<div class="tw"><table><thead><tr><th data-s="month">#</th><th data-s="name">' + t('fullName') + '</th><th data-s="dob">' + t('dob') + '</th><th data-s="age">' + t('ageIn', { y: year }) + '</th><th data-s="month">' + t('tabMonths') + '</th></tr></thead><tbody>';
+  let h = '<div class="tw"><table><thead><tr><th data-s="month">#</th><th data-s="name">' + t('fullName') + '</th><th data-s="dob">' + t('dob') + '</th><th data-s="age">' + t('ageIn', { y: year }) + '</th><th data-s="month" class="hide-sm">' + t('tabMonths') + '</th></tr></thead><tbody>';
   rows.forEach((x, i) => {
-    h += '<tr class="clk" data-id="' + esc(x.id) + '" style="--c:' + COLORS[x.p.m] + '"><td class="num">' + (i + 1) + '</td><td>' + esc(x.name) + '</td><td>' +
-      ('0' + x.p.d).slice(-2) + '.' + ('0' + x.p.m).slice(-2) + '.' + x.p.y + '</td><td class="num">' + ageLabel(x.ageY) + '</td><td>' + MN()[x.p.m - 1] + '</td></tr>';
+    h += '<tr class="clk" data-id="' + esc(x.id) + '" style="--c:' + COLORS[x.p.m] + '"><td class="num">' + (i + 1) + '</td><td>' + esc(x.name) + '</td><td class="dob">' +
+      ('0' + x.p.d).slice(-2) + '.' + ('0' + x.p.m).slice(-2) + '.' + x.p.y + '</td><td class="num">' + ageLabel(x.ageY) + '</td><td class="hide-sm">' + MN()[x.p.m - 1] + '</td></tr>';
   });
   return h + '</tbody></table></div>';
 }

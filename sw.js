@@ -1,5 +1,5 @@
 // Service worker: lets the app install and open fast. Data always comes live from Firebase.
-const CACHE = 'zaj-birthdays-v2';
+const CACHE = 'zaj-birthdays-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './panda.png',
                './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png'];
 
