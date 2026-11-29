@@ -1,0 +1,43 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // CHANGE THIS to your own Google email (lowercase). It must match OWNER_EMAIL in index.html.
+    function ownerEmail() { return 'zulfa37z@gmail.com'; }
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function isOwner() { return signedIn() && myEmail() == ownerEmail(); }
+    function myDocPath() { return /databases/$(database)/documents/users/$(myEmail()); }
+    function approved() {
+      return isOwner() || (signedIn() && exists(myDocPath()) && get(myDocPath()).data.status == 'approved');
+    }
+    function isAdmin() {
+      return isOwner() || (approved() && get(myDocPath()).data.role == 'admin');
+    }
+
+    // Family members: approved users can read, admins can change
+    match /members/{id} {
+      allow read: if approved();
+      allow write: if isAdmin();
+    }
+
+    // Access list: doc id = the person's lowercase email
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && uid == myEmail());
+
+      // First sign-in: a person may only create their OWN doc, as pending viewer
+      allow create: if signedIn()
+                    && uid == myEmail()
+                    && request.resource.data.keys().hasOnly(['name', 'status', 'role', 'requested'])
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.role == 'viewer';
+
+      // Admins can add, approve, block, change role and delete anyone
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}
