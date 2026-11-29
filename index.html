@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="ZAJ Birthdays">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icons/favicon.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <script>
@@ -247,7 +247,7 @@
     <button class="icon-btn" data-act="theme" aria-label="Theme">&#127769;</button>
   </div>
   <div class="gcard">
-    <img class="gpanda" src="panda.png" alt="">
+    <img class="gpanda" src="panda.png" alt="" onerror="this.hidden=true">
     <h1>ZAJ's Family Birthdays</h1>
     <p data-i18n="signinSub"></p>
     <button class="btn block gbtn" id="gBtn">
@@ -265,7 +265,7 @@
     <button class="icon-btn" data-act="theme" aria-label="Theme">&#127769;</button>
   </div>
   <div class="gcard">
-    <img class="gpanda" src="panda.png" alt="">
+    <img class="gpanda" src="panda.png" alt="" onerror="this.hidden=true">
     <h1 data-i18n="nameTitle"></h1>
     <p data-i18n="nameSub"></p>
     <label for="nName" data-i18n="fullName"></label>
@@ -285,7 +285,7 @@
     <button class="icon-btn" data-act="theme" aria-label="Theme">&#127769;</button>
   </div>
   <div class="gcard">
-    <img class="gpanda" src="panda.png" alt="">
+    <img class="gpanda" src="panda.png" alt="" onerror="this.hidden=true">
     <h1 id="wTitle"></h1>
     <div class="msg" id="wMsg"></div>
     <button class="btn ghost block" id="wEdit" data-i18n="editMine"></button>
@@ -296,7 +296,7 @@
 <!-- ============ App ============ -->
 <div class="wrap" id="app" hidden>
   <div class="top">
-    <img class="logo" id="logo" src="panda.png" alt="">
+    <img class="logo" id="logo" src="panda.png" alt="" onerror="this.hidden=true">
     <h1>ZAJ's Family Birthdays<small id="todayLine"></small></h1>
     <button class="icon-btn" data-act="lang" aria-label="Language">BM</button>
     <button class="icon-btn" data-act="theme" aria-label="Theme">&#127769;</button>
@@ -824,7 +824,7 @@ function renderHero(all) {
     : '<div class="count"><b id="hcount">' + f.days + '</b><span>' + t('daysToGo') + '</span></div>';
   const soon = sorted.filter(x => x.days > f.days && x.days <= 7);
   if (soon.length) html += '<div class="oth">' + t('alsoWeek') + ' ' + soon.map(x => esc(shortName(x.name)) + ' (' + x.next.getDate() + ' ' + SH()[x.next.getMonth()] + ')').join(', ') + '</div>';
-  html += '</div><img class="mascot" src="panda.png" alt="">';
+  html += '</div><img class="mascot" src="panda.png" alt="" onerror="this.hidden=true">';
   hero.innerHTML = html;
   hero.dataset.names = same.map(x => shortName(x.name)).join(' & '); hero.dataset.turning = f.turning;
   if (!isToday && lastCount !== f.days) { lastCount = f.days; countUp($('hcount'), f.days); }
